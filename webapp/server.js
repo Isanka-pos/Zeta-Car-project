@@ -65,7 +65,7 @@ async function answer(text, mode, history, me) {
   if (mode === 'agent') {
     const tool = web.webIntent(text);
     if (tool) return run(tool.name, tool.value);
-    if (news.isNewsRequest(text)) return run('NEWS');
+    if (news.isNewsRequest(text)) return run('NEWS', langs.get(me) || '');
     if (wantsNewImage(text)) return run(/logo|ලෝගෝ/i.test(text) ? 'LOGO' : 'IMAGE', text);
     if (coder.codeModel(text)) mode = 'code';
   }
@@ -74,7 +74,7 @@ async function answer(text, mode, history, me) {
   const checked = code ? [] : await checkLinks(text);
   const report = checked.length ? `(Link check done just now: ${checked.map((c) => `${c.link} ${c.ok ? 'works' : 'does NOT work'}`).join('; ')})\n` : '';
   const instruction = [code ? coder.RULE : PERSONA, mode === 'agent' && TOOL_RULE, RULES[langs.get(me)]].filter(Boolean).join(' ');
-  const r = await ai({ message: report + text, sessionId, instruction, timeout: code ? 180000 : 60000, wait: code ? 120000 : 30000 });
+  const r = await ai({ message: report + text, sessionId, instruction, timeout: code ? 180000 : 60000, wait: code ? 120000 : 20000 });
   const call = mode === 'agent' && toolCall(r.text);
   if (call?.name === 'CODE') return answer(text, 'code', history, me);
   if (call) return run(call.name, call.value || history.at(-1)?.[1] || '');
@@ -142,7 +142,7 @@ async function route(req, res) {
   const id = chat ? data.id : crypto.randomUUID();
   const reply = out.text || out.meta;
   // Only text is kept; pictures and files are not stored
-  chats.set(id, { user: me, title: chat?.title || text.slice(0, 50) || data.mode, at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
+  chats.set(id, { user: me, title: chat?.title || text.slice(0, 50) || 'Image', at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
   return send({ ...out, id });
 }
 
