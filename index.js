@@ -698,6 +698,7 @@ const COMMANDS = [
 ];
 
 stats.startWeb();
+try { require('./webapp/server').start(); } catch (e) { console.error('Web app failed:', e.message); }
 // Saved data is loaded before the first message is handled
 db.connect().then(setup).then(() => bot.start({ onStart: (me) => console.log(`Zeta Ai online: @${me.username}`) }))
   .catch((e) => { console.error(e.message); process.exit(1); });
