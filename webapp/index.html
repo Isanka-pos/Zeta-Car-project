@@ -35,14 +35,28 @@ aside,header,footer{background:#070a1ab3}aside{transition:transform .25s}aside b
 .dot{display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--c);animation:pulse 1s infinite}
 .k{color:#c4b5fd}.s{color:#86efac}.n{color:#fcd34d}.c{color:#8b93b8}.m code{background:#0008;padding:1px 5px;border-radius:5px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{color-scheme:light;--bg:#dcecff;--card:#ffffffd9;--line:#2563eb33;--v:#4f46e5;--c:#0369a1}
+body{color:#0b1f44;font-weight:600;background:linear-gradient(160deg,#eef6ff,#cfe3ff 55%,#dbf4ff)}
+h1,h2,button,strong{font-weight:800}button,input,textarea,select{font-weight:700}
+.go{color:#fff;background:linear-gradient(110deg,#4338ca,#2563eb,#0369a1,#4338ca);background-size:300% 100%;animation:flow 6s linear infinite}
+aside,header,footer{background:#ffffffb8}@media(max-width:700px){aside{background:#eaf4fffa}aside.open{box-shadow:8px 0 30px #1e3a8a33}}
+.m{box-shadow:0 6px 20px #1e40af1f}.u{background:#c7d2fe}.m small{color:#41547d}pre{background:#0f1b3d;color:#eef}.m code{background:#dbeafe}
+#auth h2{background:linear-gradient(90deg,#3730a3,#1d4ed8,#0369a1,#3730a3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:flow 8s linear infinite}
+.orb{animation:float 4s ease-in-out infinite;box-shadow:0 14px 45px #4f46e580}.chips button:nth-of-type(2){animation-delay:.08s}.chips button:nth-of-type(3){animation-delay:.16s}.chips button:nth-of-type(4){animation-delay:.24s}
+.chips button{animation:rise .4s both}button:hover{box-shadow:0 8px 20px #2563eb40}
+#bg b:nth-child(1){background:radial-gradient(#818cf877,transparent 65%)}#bg b:nth-child(2){background:radial-gradient(#60a5fa77,transparent 65%)}#bg b:nth-child(3){background:radial-gradient(#22d3ee55,transparent 65%)}
+#bg svg{stroke:#2563eb;fill:#4338ca;opacity:.2}#bg i{width:7px;height:7px;background:#3b82f6;box-shadow:0 0 12px 3px #60a5fa}
+#bg:after{background:repeating-linear-gradient(#fff0 0 47px,#1d4ed80d 48px),repeating-linear-gradient(90deg,#fff0 0 47px,#1d4ed80d 48px)}
+@keyframes flow{to{background-position:300% 0}}@keyframes float{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b></div>
 <div id="auth"><div class="orb" aria-hidden="true"></div><h1>ZETA AI 🦾</h1><h2>Meet Your Next Generation AI Agent</h2><span>One intelligent platform. Unlimited possibilities.</span>
 <button id="explore">Start Exploring</button><button class="go" id="launch">Launch AI Agent</button><span id="tools" hidden>AI chat and agent, coding help, image and logo tools, website and YouTube tools, Hiru news and text to speech.</span>
-<input id="name" aria-label="Username" placeholder="Username" autocomplete="username"><input id="pass" aria-label="Password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
-<button class="go" id="login">Sign in</button><button id="reg">Create account</button><span id="err" role="alert"></span></div>
-<aside hidden><h1>ZETA AI 🦾</h1><button class="go" id="new">New chat</button><input id="find" aria-label="Search chats" placeholder="Search chats"><div id="list"></div><button id="out">Sign out</button></aside>
+<span id="err" role="alert"></span></div>
+<aside hidden><h1>ZETA AI 🦾</h1><button class="go" id="new">New chat</button><input id="find" aria-label="Search chats" placeholder="Search chats"><div id="list"></div><button id="out">Home</button></aside>
 <main hidden><header><button id="menu" aria-label="Menu">☰</button><select id="mode" aria-label="Tool"></select><button id="del">Delete chat</button></header>
 <div id="log"></div>
 <footer><input type="file" id="img" accept="image/png,image/jpeg,image/webp" hidden><button id="up">Enhance image</button><button id="mic" aria-label="Voice input">🎤</button>
@@ -52,7 +66,7 @@ const $=q=>document.querySelector(q),el=(t,x,c)=>{const e=document.createElement
 let id,chats=[],ctl;
 const modes={agent:'AI Agent',chat:'AI Chat',code:'Coding Agent',IMAGE:'Image Studio',LOGO:'Logo Maker',NEWS:'Hiru News',VOICE:'Text to speech',SITECHECK:'Website check',DNS:'DNS lookup',SCREENSHOT:'Screenshot',SUBDOMAIN:'Subdomain finder',CLONE:'Website front-end copy',YTTHUMB:'YouTube thumbnail',YTCOPY:'YouTube copyright',YTMONEY:'YouTube monetization',YTCHANNEL:'YouTube channel and RSS',FB:'Facebook video',WACHANNEL:'WhatsApp channel'};
 for(const k in modes)$('#mode').add(new Option(modes[k],k));
-async function api(path,body,signal){const r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal}:{});const d=await r.json().catch(()=>({error:'Server error '+r.status}));if(r.status===401&&path!=='auth'&&!$('main').hidden)signedOut();if(!r.ok||d.error)throw Error(d.error||'Server error');return d}
+async function api(path,body,signal){const r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal}:{});const d=await r.json().catch(()=>({error:'Server error '+r.status}));if(!r.ok||d.error)throw Error(d.error||'Server error');return d}
 // Safe rendering: text only ever enters the page as text nodes
 function inline(p,t){t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).forEach((x,i)=>p.append(i%2?el(x[0]==='*'?'strong':'code',x.replace(/^(\*\*|`)|(\*\*|`)$/g,'')):x))}
 function paint(code,lang){const pre=el('pre'),hash=/py|sh|bash|ya?ml/.test(lang)?'|#.*':'';
@@ -71,9 +85,8 @@ function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCas
 let view=0;
 function free(){for(const a of document.querySelectorAll('#log a[href^="blob:"]'))URL.revokeObjectURL(a.href)}
 function open_(c){free();view++;ctl?.abort();id=c?.id;if(!c)return empty();$('#log').replaceChildren();for(const[u,a]of c.turns){show({text:u},1);show({text:a})}}
-function signedOut(){free();view++;ctl?.abort();$('aside').hidden=$('main').hidden=true;$('#auth').hidden=false;$('#log').replaceChildren();chats=[];id=undefined;$('#err').textContent='Please sign in again.'}
-async function load(){chats=await api('history');$('#auth').hidden=true;$('aside').hidden=$('main').hidden=false;list();if(!$('#log').childElementCount)empty()}
-async function auth(register){try{await api('auth',{name:$('#name').value,password:$('#pass').value,register});$('#pass').value='';await load()}catch(e){$('#err').textContent=e.message}}
+async function load(){chats=await api('history');list()}
+function enter(){$('#auth').hidden=true;$('aside').hidden=$('main').hidden=false;if(!$('#log').childElementCount)empty()}
 async function send(extra={},text=$('#text').value.trim(),again){const mode=$('#mode').value;if(ctl||(!text&&!extra.image&&mode!=='NEWS'))return;
 $('#log .chips')?.remove();if(!again)show({text:text||(extra.image?'Enhance image':modes[mode])},1);$('#text').value='';
 const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;$('#send').textContent='Stop';
@@ -84,14 +97,14 @@ if(['chat','agent','code'].includes(mode)&&text){const b=el('button','Ask again'
 chats=await api('history');list()}
 catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();$('#mode').value=mode;send(extra,text,true)};wait.append(b)}
 finally{clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;$('#send').textContent='Send'}}}
-$('#login').onclick=()=>auth(false);$('#reg').onclick=()=>auth(true);$('#send').onclick=()=>ctl?ctl.abort():send();
+$('#send').onclick=()=>ctl?ctl.abort():send();
 $('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
 $('#new').onclick=()=>{open_();$('aside').classList.remove('open')};$('#find').oninput=list;$('#menu').onclick=()=>$('aside').classList.toggle('open');
 $('#del').onclick=async()=>{if(!id)return open_();await api('delete',{id});open_();chats=await api('history');list()};
-$('#out').onclick=async()=>{await api('logout',{});location.reload()};
+$('#out').onclick=()=>{$('aside').classList.remove('open');$('aside').hidden=$('main').hidden=true;$('#auth').hidden=false};
 $('#up').onclick=()=>$('#img').click();$('#img').onchange=e=>{const f=e.target.files[0];if(!f||ctl)return;const r=new FileReader();r.onload=()=>send({image:r.result},'');r.readAsDataURL(f);e.target.value=''};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('#mic').hidden=true;else $('#mic').onclick=()=>{const s=new SR();s.lang=navigator.language;s.onresult=e=>$('#text').value+=e.results[0][0].transcript;s.start()};
-$('#explore').onclick=()=>$('#tools').hidden=!$('#tools').hidden;$('#launch').onclick=()=>$('#name').focus();$('#pass').onkeydown=e=>{if(e.key==='Enter')auth(false)};
+$('#explore').onclick=()=>$('#tools').hidden=!$('#tools').hidden;$('#launch').onclick=enter;
 $('main').onpointerdown=e=>{if(!e.target.closest('#menu'))$('aside').classList.remove('open')};
 document.onvisibilitychange=()=>document.body.classList.toggle('paused',document.hidden);
 onkeydown=e=>{if(e.key==='Escape')$('aside').classList.remove('open')};
@@ -99,5 +112,5 @@ onkeydown=e=>{if(e.key==='Escape')$('aside').classList.remove('open')};
 const node=(t,a)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e)};
 p.forEach(([x,y],i)=>{p.slice(i+1).forEach(([u,v])=>Math.hypot(x-u,y-v)<32&&node('line',{x1:x,y1:y,x2:u,y2:v}));node('circle',{cx:x,cy:y,r:.25})});$('#bg').append(svg);
 for(const[x,y]of p){const d=el('i');d.style.cssText=`left:${y}%;top:${x}%;animation-delay:-${x%18}s`;$('#bg').append(d)}}
-load().catch(()=>{});
+load().catch(()=>$('#err').textContent='Could not load chat history. Refresh to try again.');
 </script>

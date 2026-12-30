@@ -16,15 +16,11 @@ const { PERSONA } = require('../persona');
 const { SavedMap } = require('../store');
 
 // Keys never contain ":" so the bot's broadcast list ignores web data
-const users = new SavedMap('web_users');
 const chats = new SavedMap('web_chats');
-const sessions = new Map(); // a restart signs everyone out
 const hits = new Map();
 const PAGE = path.join(__dirname, 'index.html');
-const WEEK = 7 * 864e5;
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
-const scrypt = require('util').promisify(crypto.scrypt);
 const file = (b, mime, name) => ({ name, url: `data:${mime};base64,${Buffer.from(b).toString('base64')}` });
 const mime = (n) => (/zip$/.test(n) ? 'application/zip' : /mp4$/.test(n) ? 'video/mp4' : `image/${n.split('.').pop().replace('jpg', 'jpeg')}`);
 
@@ -90,38 +86,20 @@ async function run(name, value = '') {
 async function route(req, res) {
   const url = new URL(req.url, 'http://x');
   const send = (data, status = 200, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers }); res.end(JSON.stringify(data)); };
+  const ip = req.socket.remoteAddress;
+  let vid = /(?:^|; )vid=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
+  if (!vid) {
+    vid = crypto.randomBytes(32).toString('hex');
+    const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+    res.setHeader('set-cookie', `vid=${vid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000${secure}`);
+  }
+  const me = crypto.createHash('sha256').update(vid).digest('hex');
   if (req.method === 'GET' && url.pathname === '/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff' });
     return fs.createReadStream(PAGE).pipe(res);
   }
-  const ip = req.socket.remoteAddress;
-  const token = /(?:^|; )sid=([a-f0-9]+)/.exec(req.headers.cookie || '')?.[1];
-  const s = sessions.get(token);
-  const me = s && s.until > Date.now() ? s.user : null;
   const data = req.method === 'POST' ? await body(req) : {};
   const route_ = `${req.method} ${url.pathname}`;
-
-  if (route_ === 'POST /api/auth') {
-    limit(`auth ${ip}`, 8);
-    const name = String(data.name || '').toLowerCase();
-    const password = String(data.password || '');
-    if (!/^[a-z0-9_]{3,24}$/.test(name) || password.length < 8 || password.length > 100) throw fail(400, 'Username: 3-24 letters or numbers. Password: 8+ characters.');
-    let u = users.get(name);
-    if (data.register) {
-      if (u) throw fail(409, 'Username is taken');
-      const salt = crypto.randomBytes(16).toString('hex');
-      const hash = (await scrypt(password, salt, 64)).toString('hex');
-      if (users.has(name)) throw fail(409, 'Username is taken');
-      users.set(name, (u = { salt, hash }));
-    } else if (!u || !crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), await scrypt(password, u.salt, 64))) throw fail(401, 'Wrong username or password');
-    const sid = crypto.randomBytes(32).toString('hex');
-    for (const [k, v] of sessions) if (v.until < Date.now()) sessions.delete(k);
-    sessions.set(sid, { user: name, until: Date.now() + WEEK });
-    const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-    return send({ name }, 200, { 'set-cookie': `sid=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${WEEK / 1000}${secure}` });
-  }
-  if (!me) throw fail(401, 'Sign in first');
-  if (route_ === 'POST /api/logout') { sessions.delete(token); return send({}); }
   if (route_ === 'GET /api/history') {
     return send([...chats].filter(([, c]) => c.user === me).map(([id, c]) => ({ id, title: c.title, at: c.at, turns: c.turns })).sort((a, b) => b.at - a.at));
   }
@@ -129,7 +107,7 @@ async function route(req, res) {
   if (chat && chat.user !== me) throw fail(404, 'Chat not found');
   if (route_ === 'POST /api/delete') { if (chat) chats.delete(data.id); return send({}); }
   if (route_ !== 'POST /api/chat') throw fail(404, 'Not found');
-  limit(`chat ${me}`, 20);
+  limit(`chat ${ip}`, 20);
   const text = String(data.text || '').trim().slice(0, 8000);
   let out;
   if (data.image) {
