@@ -10,12 +10,12 @@ const news = require('../news');
 const images = require('../images');
 const coder = require('../coder');
 const supun = require('../supun');
-const { upscale } = require('../enhance');
+const { logoName, cleanValue, isLogoRequest } = require('../logo');
 const { wantsNewImage } = require('../intent');
 const { PERSONA, identity, fixIntro } = require('../persona');
 const { isSinglish, chosenLanguage, RULES } = require('../language');
 const { sayIntent } = require('../voice');
-const { TOOL_RULE, toolCall } = require('../tools');
+const { TOOL_RULE, ROUTER_RULE, toolCall } = require('../tools');
 const { checkLinks } = require('../links');
 const { SavedMap } = require('../store');
 
@@ -42,8 +42,8 @@ function body(req) {
     if (!/^application\/json/.test(req.headers['content-type'] || '')) return reject(fail(415, 'JSON only'));
     const parts = [];
     let size = 0;
-    req.on('data', (c) => { size += c.length; if (size <= 8e6) parts.push(c); else parts.length = 0; });
-    req.on('end', () => { if (size > 8e6) return reject(fail(413, 'File too large (5 MB max)')); try { resolve(JSON.parse(Buffer.concat(parts)) || {}); } catch { reject(fail(400, 'Bad JSON')); } });
+    req.on('data', (c) => { size += c.length; if (size <= 1e6) parts.push(c); else parts.length = 0; });
+    req.on('end', () => { if (size > 1e6) return reject(fail(413, 'Message too large')); try { resolve(JSON.parse(Buffer.concat(parts)) || {}); } catch { reject(fail(400, 'Bad JSON')); } });
   });
 }
 
@@ -53,32 +53,81 @@ function within(ms, job) {
   return Promise.race([job, late]).finally(() => clearTimeout(timer));
 }
 
+// Tools get the name or description, not the whole request
+const COMMAND = /^(mata|mage|mama|oya|machan|bro|plz|pls|please|a|an|the|me|my|i|can|you|create|make|generate|design|draw|need|want|give|ekak|ekk|eka|hada\S*|hadpn|hdla|hdnn|denna|dipan|diyan|karala|karanna|ona|oni|oone|one|puluwan\S*|මට|මගේ|මචන්|එකක්|එක|හදලා|හදන්න|දෙන්න|කරලා|ඕන|පුළුවන්\S*)$/i;
+const PICTURE_ONLY = /^(image|photo|foto|picture|pic|of|පින්තූරයක්|රූපයක්|ෆොටෝ)$/i;
+const words = (t, extra) => t.split(/[\s,!?]+|\.(?!\w)/).filter((w) => w && !COMMAND.test(w) && !extra.test(w)).join(' ');
+const ASK_LOGO = 'Logo eke thiyenna oni nama mokakda? (What name should the logo show?)';
+const ASK_IMAGE = 'Mona wage image ekakda oni? (What should the picture show?)';
+const WANT = /(logo|image|photo|pic|picture|wallpaper|ලෝගෝ)\S*\s.{0,20}?(ekak|ekk|එකක්).{0,15}?(ona|oni|one|denna|dipan|ඕන|දෙන්න)/i;
+
+const drawLogo = (name) => (name ? run('LOGO', name) : { text: ASK_LOGO });
+
+function draw(logo, text) {
+  if (logo) return drawLogo(logoName(text));
+  const what = words(text, PICTURE_ONLY);
+  return what ? run('IMAGE', what) : { text: ASK_IMAGE };
+}
+
+// ChatGPT reads each message first, then hands the job to a tool or a coding model
+const ROUTER = (process.env.ROUTER_ORDER || 'chatgpt,claude,kimi,deepseek,gemini').split(',').map((n) => n.trim());
+const URL_TOOLS = web.NAMES;
+
+// Used only when no AI can be reached, so clear tool requests still work
+function byPattern(text, lang) {
+  const tool = web.webIntent(text);
+  if (tool) return run(tool.name, tool.value);
+  if (news.isNewsRequest(text)) return run('NEWS', lang);
+  if (wantsNewImage(text) || (text.length <= 120 && WANT.test(text))) return draw(/logo|ලෝගෝ/i.test(text), text);
+  return null;
+}
+
+async function ask(text, instruction, history, order, code) {
+  const sessionId = Buffer.from(JSON.stringify({ history })).toString('base64');
+  return ai({ message: text, sessionId, instruction, order, timeout: code ? 180000 : 60000, wait: code ? 120000 : 20000 });
+}
+
 async function answer(text, mode, history, me) {
+  const started = Date.now();
+  const done = (r, out) => ({ text: out, meta: `${r.model}, ${((Date.now() - started) / 1000).toFixed(1)}s` });
   const choice = chosenLanguage(text);
   if (choice) { langs.set(me, choice); return { text: choice === 'si' ? 'හරි, මින් පස්සේ සිංහලෙන් කතා කරන්නම්.' : 'Sure, I will reply in English.' }; }
-  const say = mode === 'agent' && sayIntent(text);
+  const say = mode === 'agent' && sayIntent(text); // the person's exact words are spoken
   if (say) return run('VOICE', say);
   const lang = langs.get(me) || (isSinglish(text) ? 'si' : undefined);
   const known = mode !== 'code' && identity(text, lang);
   if (known) return { text: known.replace(/<[^>]+>/g, '') };
-  const started = Date.now();
-  if (mode === 'agent') {
-    const tool = web.webIntent(text);
-    if (tool) return run(tool.name, tool.value);
-    if (news.isNewsRequest(text)) return run('NEWS', langs.get(me) || '');
-    if (wantsNewImage(text)) return run(/logo|ලෝගෝ/i.test(text) ? 'LOGO' : 'IMAGE', text);
-    if (coder.codeModel(text)) mode = 'code';
-  }
-  const sessionId = Buffer.from(JSON.stringify({ history })).toString('base64');
-  const code = mode === 'code';
-  const checked = code ? [] : await checkLinks(text);
+  const rule = RULES[langs.get(me)];
+  const write = async () => {
+    const r = await ask(text, [coder.RULE, rule].filter(Boolean).join(' '), history, undefined, true);
+    return done(r, coder.repair(r.text));
+  };
+  if (mode === 'code') return write();
+  const agent = mode === 'agent';
+  // Logos are made directly, so only the name reaches the logo and never the whole sentence
+  if (agent && isLogoRequest(text)) return drawLogo(logoName(text));
+  // The reply to "which name?" is the name itself
+  if (agent && history.at(-1)?.[1] === ASK_LOGO && text.length <= 60 && !/[?]|\b(epa|cancel|no|naha)\b|එපා/i.test(text)) return drawLogo(logoName(text));
+  const checked = await checkLinks(text);
   const report = checked.length ? `(Link check done just now: ${checked.map((c) => `${c.link} ${c.ok ? 'works' : 'does NOT work'}`).join('; ')})\n` : '';
-  const instruction = [code ? coder.RULE : PERSONA, mode === 'agent' && TOOL_RULE, RULES[langs.get(me)]].filter(Boolean).join(' ');
-  const r = await ai({ message: report + text, sessionId, instruction, timeout: code ? 180000 : 60000, wait: code ? 120000 : 20000 });
-  const call = mode === 'agent' && toolCall(r.text);
-  if (call?.name === 'CODE') return answer(text, 'code', history, me);
-  if (call) return run(call.name, call.value || history.at(-1)?.[1] || '');
-  return { text: code ? coder.repair(r.text) : fixIntro(r.text, text, lang), meta: `${r.model}, ${((Date.now() - started) / 1000).toFixed(1)}s` };
+  let r;
+  try {
+    r = await ask(report + text, [PERSONA, agent && ROUTER_RULE, agent && TOOL_RULE, rule].filter(Boolean).join(' '), history, agent ? ROUTER : undefined);
+  } catch (e) {
+    const out = agent && byPattern(text, lang || '');
+    if (out) return out;
+    throw e;
+  }
+  const call = agent && toolCall(r.text);
+  if (!call) return done(r, fixIntro(r.text, text, lang));
+  if (call.name === 'CODE') return write();
+  if (call.name === 'LOGO') return drawLogo(cleanValue(call.value) || logoName(text));
+  if (call.name === 'NEWS') return run('NEWS', call.value);
+  if (URL_TOOLS.includes(call.name)) {
+    const address = call.value || text;
+    return /[a-z0-9-]\.[a-z]{2,}/i.test(address) ? run(call.name, address) : { text: 'Which website address or link should I use?' };
+  }
+  return run(call.name, call.value || (call.name === 'VOICE' ? history.at(-1)?.[1] : '') || '');
 }
 
 async function run(name, value = '') {
@@ -89,11 +138,11 @@ async function run(name, value = '') {
     return { meta, text: 'Latest news', links: list.map((a) => ({ title: a.title, url: a.link })) };
   }
   if (!value) throw fail(400, 'Type something first');
-  if (name === 'IMAGE') { const r = await images.picture(value); return { meta, files: [file(r.buffer, mime(r.ext), `zeta.${r.ext}`)] }; }
+  if (name === 'IMAGE') { const r = await images.picture(value); return { meta, text: `Picture: ${value}`, files: [file(r.buffer, mime(r.ext), `zeta.${r.ext}`)] }; }
   if (name === 'LOGO') {
     const word = value.slice(0, 40);
-    const list = await images.logo(word, value, word.split(' ')[0]);
-    return { meta, text: 'Design.com templates', links: list.map((d) => ({ title: d.name, url: d.link, image: d.image })) };
+    const list = await images.logo(word, `${word} logo`, word.split(' ')[0]);
+    return { meta, text: `Logo templates for "${word}" (design.com)`, links: list.map((d) => ({ title: d.name, url: d.link, image: d.image })) };
   }
   if (name === 'VOICE') return { meta, files: [file(await supun.voice(value.slice(0, 500)), 'audio/mpeg', 'zeta.mp3')] };
   if (!web.NAMES.includes(name)) throw fail(400, 'Unknown tool');
@@ -128,10 +177,6 @@ async function route(req, res) {
   limit(`chat ${ip}`, 20);
   const text = String(data.text || '').trim().slice(0, 8000);
   let out;
-  if (data.image) {
-    const r = await upscale(Buffer.from(String(data.image).split(',')[1] || '', 'base64'));
-    return send({ meta: 'Tool: ENHANCE', files: [file(r.buffer, mime(r.ext), `enhanced.${r.ext}`)] });
-  }
   if (data.mode === 'chat' || data.mode === 'agent' || data.mode === 'code') {
     if (!text) throw fail(400, 'Type a message');
     out = await within(data.mode === 'code' ? 300000 : 150000, answer(text, data.mode, (chat?.turns || []).slice(-6).map(([u, a]) => [u.slice(0, 600), a.slice(0, 600)]), me));
@@ -142,7 +187,7 @@ async function route(req, res) {
   const id = chat ? data.id : crypto.randomUUID();
   const reply = out.text || out.meta;
   // Only text is kept; pictures and files are not stored
-  chats.set(id, { user: me, title: chat?.title || text.slice(0, 50) || 'Image', at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
+  chats.set(id, { user: me, title: chat?.title || text.slice(0, 50) || 'New chat', at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
   return send({ ...out, id });
 }
 
