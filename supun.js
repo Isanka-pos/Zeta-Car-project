@@ -3,8 +3,8 @@
 const axios = require('axios');
 
 const BASE = (process.env.SUPUN_API_URL || 'https://supunofc.site/api').replace(/\/+$/, '');
-// SUPUN_API_KEY in .env replaces the built-in key
-const KEY = (process.env.SUPUN_API_KEY || 'supun_fc3b117826735179bb0b1912fd5a8096').trim();
+// Set SUPUN_API_KEY in .env
+const KEY = (process.env.SUPUN_API_KEY || '').trim();
 const MAX_AUDIO = 5 * 1024 * 1024;
 
 const ready = () => Boolean(KEY);

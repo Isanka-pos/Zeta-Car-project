@@ -4,6 +4,6 @@
   "private": true,
   "main": "web-only.js",
   "engines": { "node": ">=18" },
-  "scripts": { "start": "node web-only.js" },
+  "scripts": { "start": "node web-only.js", "test": "node --test" },
   "dependencies": { "axios": "^1.8.2", "dotenv": "^16.4.5", "mongodb": "^6.10.0" }
 }

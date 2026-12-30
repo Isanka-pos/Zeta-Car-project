@@ -60,7 +60,7 @@ header>*{position:relative;z-index:1}
 header button{color:#fff;background:#ffffff1a;border-color:#ffffff38;box-shadow:none}
 header .avatar{width:46px;height:46px;background:linear-gradient(140deg,#22d3ee,#7c3aed)}.avatar .ic{width:25px;height:25px}
 .who{flex:1;min-width:0;display:grid;line-height:1.3}#title{font-size:clamp(14px,4vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sub{font-size:12px;color:#b9e9ff;white-space:nowrap}#sub:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+#sub{font-size:12px;color:#b9e9ff;white-space:nowrap}#sub:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;rotate:45deg;background:#22d3ee;box-shadow:0 0 8px #22d3ee}
 #sub.warn{color:#fecaca}#sub.warn:before{background:#f87171;box-shadow:0 0 8px #f87171}
 
 /* chat */
@@ -79,7 +79,7 @@ pre{overflow:auto;background:#0f1340;color:#eef;padding:12px;border-radius:12px;
 .chips button.sel{color:#fff;background:var(--grad)}
 
 /* footer dock */
-footer{flex:none;width:min(860px,100% - 20px);margin:0 auto max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}
+footer{flex:none;width:min(860px,100% - 20px);margin:0 auto max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .quick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
 .quick button{flex:1 0 auto;min-height:38px;padding:6px 14px;font-size:13px;border-radius:12px 4px}.quick .ic{width:17px;height:17px;color:var(--v)}
 .dock{display:flex;align-items:flex-end;gap:8px;padding:8px;border:2px solid #0000;border-radius:28px 10px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;box-shadow:0 12px 30px #3730a333}
@@ -96,6 +96,24 @@ footer{flex:none;width:min(860px,100% - 20px);margin:0 auto max(10px,env(safe-ar
 .paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ::selection{background:var(--v);color:#fff}
+/* smart model engine */
+.why{display:block;color:var(--dim);font-size:12.5px}
+#engine{width:min(560px,calc(100% - 20px));max-height:min(88dvh,760px);padding:0;border:1px solid #8b7bff66;border-radius:26px 9px;color:#eef1ff;background:linear-gradient(160deg,#0b0c24f2,#171447f2 60%,#0c2148f2);box-shadow:0 0 0 1px #22d3ee22,0 24px 70px #0b0c2499,0 0 40px #6d28d955;backdrop-filter:blur(18px)}
+#engine::backdrop{background:#0b0c2480;backdrop-filter:blur(4px)}#engine[open]{display:flex;flex-direction:column;animation:rise .3s both}
+#engine .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #ffffff1c}#engine .top b{font-size:15px}
+#engine .body{overflow:auto;padding:14px 16px 20px;display:grid;gap:14px}
+#engine h3{margin:0 0 8px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8fdcff}
+#engine button,#engine select{color:#eef1ff;background:#ffffff12;border:1px solid #ffffff2b;box-shadow:none}
+#engine select{width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:12px;font:inherit}#engine option{color:#141a4a}
+#modes{display:flex;flex-wrap:wrap;gap:8px}#modes button{flex:1 1 90px}
+#modes button[aria-pressed=true]{background:linear-gradient(110deg,#7c3aed,#2563eb);border-color:#a5b4fc;box-shadow:0 0 18px #7c3aed88}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.grid div{padding:9px 12px;border-radius:14px 5px;background:#ffffff0d;border:1px solid #ffffff17;min-width:0}
+.grid .wide{grid-column:1/-1}.grid dt{font-size:11px;color:#9fa8d8}.grid dd{margin:0;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#ffffff0a;margin-bottom:6px}.row small{display:block;color:#9fa8d8;font-size:12px}
+.tag{flex:none;font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid #ffffff33;color:#c7ccee}
+.tag.working{color:#6ee7b7;border-color:#34d39977}.tag.failing{color:#fca5a5;border-color:#f8717177}.tag.retry{color:#fcd34d;border-color:#fbbf2477}
+#engine label{display:flex;align-items:center;gap:8px;font-size:13px}#enote{margin:0;color:#fca5a5;font-size:13px}#enote:empty{display:none}
+@media(max-width:460px){header{gap:6px}header .avatar{display:none}header .sq{width:40px;height:40px;min-height:40px}}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -106,12 +124,16 @@ footer{flex:none;width:min(860px,100% - 20px);margin:0 auto max(10px,env(safe-ar
 <details><summary>Terms of use</summary><p>Use ZETA AI lawfully. Do not copy sites or videos you have no right to use. AI answers can be wrong, so check important facts.</p></details>
 <details><summary>Privacy</summary><p>Your messages, links and images are sent to outside AI and tool services. Chat text is saved on this server and linked to a cookie in this browser. Do not type passwords or card numbers.</p></details>
 <details><summary>About</summary><p>ZETA AI is one agent for chat, code, images, news, voice and web tools.</p></details><button id="out">Home</button></aside>
-<main hidden><header><button class="sq" id="menu" data-ic="menu" aria-label="Menu"></button><span class="hex avatar" data-ic="bot" aria-hidden="true"></span><div class="who"><b id="title" class="brand">ZETA AI</b><span id="sub" role="status">Online · Agent mode</span></div><button class="sq" id="new2" aria-label="New chat" title="New chat"></button><button class="sq" id="del" aria-label="Delete chat" title="Delete chat" data-ic="trash"></button></header>
+<main hidden><header><button class="sq" id="menu" data-ic="menu" aria-label="Menu"></button><span class="hex avatar" data-ic="bot" aria-hidden="true"></span><div class="who"><b id="title" class="brand">ZETA AI</b><span id="sub" role="status">Agent mode</span></div><button class="sq" id="eng" aria-label="Model engine" title="Model engine" data-ic="chip"></button><button class="sq" id="new2" aria-label="New chat" title="New chat"></button><button class="sq" id="del" aria-label="Delete chat" title="Delete chat" data-ic="trash"></button></header>
 <div id="log"></div>
 <footer><div class="quick"><button data-ic="spark" data-q="Zeta kiyala logo ekak hadanna" data-sel="Zeta">Logo</button><button data-ic="image" data-q="create an image of a blue city" data-sel="a blue city">Image</button><button data-ic="news" data-q="ada news denna">News</button><button data-ic="code" data-q="Write code for a JavaScript debounce" data-sel="a JavaScript debounce">Code</button><button data-ic="mic" data-q='say "hello friends" in voice' data-sel="hello friends">Voice</button></div>
 <div class="dock"><button class="sq" id="mic" data-ic="mic" aria-label="Voice input"></button><textarea id="text" aria-label="Message" rows="1" placeholder="Ask anything"></textarea><button class="sq go" id="send" aria-label="Send" title="Send" data-ic="send"></button></div></footer></main>
+<dialog id="engine" aria-label="Smart model engine"><div class="top"><b class="brand">SMART MODEL ENGINE</b><button class="sq" id="eclose" aria-label="Close">&#10005;</button></div>
+<div class="body"><div><h3>Routing mode</h3><div id="modes"></div><select id="model" aria-label="Model" hidden></select></div><p id="enote" role="alert"></p>
+<div><h3>Last request</h3><dl class="grid" id="last"></dl></div><div><h3>Models</h3><div id="models"></div></div><div><h3>Selection history</h3><div id="hist"></div></div>
+<label><input type="checkbox" id="why"> Show why a model was chosen</label></div></dialog>
 <script>
-const IC={bot:'M12 8V4M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM9 13v2M15 13v2M2 13v2M22 13v2',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',chat:'M21 12a8 8 0 0 1-11.5 7L4 20l1-5.500A8 8 0 1 1 21 12z',code:'M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14',image:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',menu:'M4 7h16M4 12h16M4 17h16',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',send:'M12 19V5M5 12l7-7 7 7',stop:'M7 7h10v10H7z',plus:'M12 5v14M5 12h14',home:'M3 11l9-8 9 8M5 10v10h14V10',news:'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5'};
+const IC={chip:'M8 8h8v8H8zM5 5h14v14H5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',bot:'M12 8V4M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM9 13v2M15 13v2M2 13v2M22 13v2',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',chat:'M21 12a8 8 0 0 1-11.5 7L4 20l1-5.500A8 8 0 1 1 21 12z',code:'M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14',image:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',menu:'M4 7h16M4 12h16M4 17h16',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',send:'M12 19V5M5 12l7-7 7 7',stop:'M7 7h10v10H7z',plus:'M12 5v14M5 12h14',home:'M3 11l9-8 9 8M5 10v10h14V10',news:'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5'};
 function icon(n){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');p.setAttribute('d',IC[n]);s.append(p);return s}
 function sendState(busy){const b=document.querySelector('#send');b.replaceChildren(icon(busy?'stop':'send'));b.setAttribute('aria-label',busy?'Stop':'Send')}
 for(const e of document.querySelectorAll('[data-ic]'))e.prepend(icon(e.dataset.ic));
@@ -132,7 +154,7 @@ function show(d,user){const m=el('div','',user?'m u':'m');
 for(const f of d.files||[]){const t=f.url.slice(5,10),x=el(t==='image'?'img':t==='audio'?'audio':t==='video'?'video':'span');x.src=f.url;x.controls=true;x.alt=f.name;const a=el('a','Download '+f.name);a.href=f.url;a.download=f.name;m.append(x,a)}
 for(const l of d.links||[]){if(!/^https?:/.test(l.url))continue;const a=el('a',l.title);a.href=l.url;a.target='_blank';a.rel='noopener';if(l.image){const i=el('img');i.src=l.image;i.alt='';i.loading='lazy';a.append(i)}m.append(el('br'),a)}
 if(!user&&d.text)m.append(el('br'),copy(d.text,'Copy reply'));
-if(d.meta)m.append(el('small',d.meta));add(m,user);return m}
+if(d.meta)m.append(el('small',d.meta));if(d.route){const w=el('span',d.route.reason,'why');w.hidden=!showWhy;m.append(w)}add(m,user);return m}
 function empty(){const c=el('div','','chips');c.append(el('h2','What can I help with?'));for(const t of['Write code for a JavaScript debounce','ada news denna','Check github.com status','Create a logo for Zeta']){const b=el('button',t);b.prepend(icon(t.startsWith('Write')?'code':t.includes('news')?'news':t.startsWith('Check')?'globe':'image'));b.onclick=()=>{b.classList.add('sel');setTimeout(()=>send(t),220)};c.append(b)}$('#log').replaceChildren(c)}
 function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const b=el('button',c.title);b.style.width='100%';if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};return b}))}
 let view=0;
@@ -143,17 +165,17 @@ function enter(){$('#auth').hidden=true;$('aside').hidden=$('main').hidden=false
 async function send(text=$('#text').value.trim(),again){const mode='agent';if(ctl||!text)return;
 $('#log .chips')?.remove();if(!again)show({text},1);$('#text').value='';$('#text').style.height='';
 const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;sendState(true);
-const wait=el('div','','m'),label=el('span','Waiting for reply');wait.setAttribute('role','status');wait.append(el('i','','dot'),label);add(wait,true);
+const wait=el('div','','m'),label=el('span',eng?`${MODE[eng.prefs.mode]} routing, waiting for reply`:'Waiting for reply');wait.setAttribute('role','status');wait.append(el('i','','dot'),label);add(wait,true);
 const tick=setInterval(()=>label.textContent=`Waiting for reply, ${Math.round((Date.now()-t0)/1000)}s`,1000),limit=setTimeout(()=>{late=true;c.abort()},330000);
 try{const d=await api('chat',{id,mode,text},c.signal);if(at!==view)return;wait.remove();const m=show(d);id=d.id||id;
 const b=el('button','Ask again');b.onclick=()=>send(text);m.append(b);
-chats=await api('history');list()}
+engine();chats=await api('history');list()}
 catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();send(text,true)};wait.append(b)}
-finally{clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;sendState(false)}}}
+finally{if(late||wait.isConnected)engine();clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;sendState(false)}}}
 $('#send').onclick=()=>ctl?ctl.abort():send();
 $('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
 $('#new').onclick=$('#new2').onclick=()=>{open_();list();$('aside').classList.remove('open')};$('#find').oninput=list;$('#menu').onclick=()=>$('aside').classList.toggle('open');
-const status_=t=>{$('#sub').textContent=t||'Online · Agent mode';$('#sub').classList.toggle('warn',!!t)};let armed;$('#del').onclick=async()=>{if(!id)return open_();if(armed!==id){armed=id;status_('Tap delete again');setTimeout(()=>{armed=null;status_()},3000);return}armed=null;status_();await api('delete',{id});open_();chats=await api('history');list()};
+const status_=t=>{$('#sub').textContent=t||'Agent mode';if(!t&&eng)drawEngine();$('#sub').classList.toggle('warn',!!t)};let armed;$('#del').onclick=async()=>{if(!id)return open_();if(armed!==id){armed=id;status_('Tap delete again');setTimeout(()=>{armed=null;status_()},3000);return}armed=null;status_();await api('delete',{id});open_();chats=await api('history');list()};
 $('#out').onclick=()=>{$('aside').classList.remove('open');$('aside').hidden=$('main').hidden=true;$('#auth').hidden=false};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('#mic').hidden=true;else $('#mic').onclick=()=>{const s=new SR();s.lang=navigator.language;s.onresult=e=>$('#text').value+=e.results[0][0].transcript;s.start()};
 $('#explore').onclick=()=>$('#tools').hidden=!$('#tools').hidden;$('#launch').onclick=enter;
@@ -164,5 +186,29 @@ function fill(v,sel){const t=$('#text');t.value=v;t.dispatchEvent(new Event('inp
 for(const b of document.querySelectorAll('.tool'))b.onclick=()=>{document.querySelector('.tool.sel')?.classList.remove('sel');b.classList.add('sel');fill(b.dataset.p)};
 for(const b of document.querySelectorAll('.quick button'))b.onclick=()=>fill(b.dataset.q,b.dataset.sel);
 $('#text').oninput=e=>{e.target.style.height='';e.target.style.height=Math.min(e.target.scrollHeight+2,140)+'px';e.target.style.overflowY=e.target.scrollHeight>140?'auto':'hidden'};
+// Smart model engine panel
+const MODE={auto:'Auto',fast:'Fast',balanced:'Balanced',quality:'Quality',manual:'Manual'};
+const STATE={working:'Working',untested:'Not tested yet',failing:'Failing',retry:'Will retry',off:'Not configured'};
+let eng,showWhy=true;try{showWhy=localStorage.getItem('zeta_why')!=='0'}catch{}
+const nice=c=>c?c.toLowerCase().replace(/_/g,' '):'-';
+const secs=ms=>ms==null?'-':(ms/1000).toFixed(1)+'s';
+const nameOf=id=>eng?.models.find(m=>m.id===id)?.name||id;
+function fact(k,v,wide){const d=el('div','',wide?'wide':'');d.append(el('dt',k),el('dd',v));return d}
+function line(title,note,tag,cls){const r=el('div','','row'),t=el('div');t.append(el('b',title),el('small',note));r.append(t);if(tag)r.append(el('span',tag,'tag '+(cls||'')));return r}
+function drawEngine(){const p=eng.prefs,h=eng.history,l=h[0];
+$('#sub').textContent='Agent mode · '+(p.mode==='manual'?nameOf(p.model):MODE[p.mode]);
+$('#modes').replaceChildren(...Object.keys(MODE).map(k=>{const b=el('button',k==='auto'?'Auto Select':MODE[k]);b.setAttribute('aria-pressed',String(p.mode===k));
+b.onclick=()=>{if(k!=='manual')return setMode(k);const first=eng.models.find(m=>m.kind==='chat'&&m.configured);if(first)setMode(k,p.model||first.id)};return b}));
+const s=$('#model');s.hidden=p.mode!=='manual';s.replaceChildren(...eng.models.filter(m=>m.kind==='chat'&&m.configured).map(m=>{const o=el('option',`${m.name} (${m.provider})`);o.value=m.id;return o}));if(p.model)s.value=p.model;
+$('#last').replaceChildren(...l?[fact('Model',l.name||'None'),fact('Provider',l.provider||'-'),fact('Routing mode',l.mode==='tool'?'Tool':MODE[l.userMode]+(l.userMode==='auto'?` (${MODE[l.mode]})`:'')),fact('Task',nice(l.category)),fact('Response time',secs(l.ms)),fact('Fallback',l.attempts.length?`${l.attempts.map(a=>nameOf(a.model)+' '+nice(a.kind)).join(', ')}${l.model?'':' (all failed)'}`:'Not needed'),fact('Why this model',l.reason,true)]:[fact('No requests yet','Send a message and the choice shows here.',true)]);
+$('#models').replaceChildren(...eng.models.map(m=>line(m.name,`${m.provider} · ${m.capabilities.includes('text')?'text, code':nice(m.capabilities[0])}${m.ok+m.fail?` · ${m.ok} ok, ${m.fail} failed, ${m.timeouts} timed out`:''}${m.avgMs!=null?` · avg ${secs(m.avgMs)}`:''}${m.lastOk?` · last ok ${new Date(m.lastOk).toLocaleTimeString()}`:''}`,STATE[m.status],m.status)));
+$('#hist').replaceChildren(...h.length?h.map(x=>line(x.name||'No model answered',`${nice(x.category)} · ${secs(x.ms)} · ${new Date(x.at).toLocaleTimeString()}`,x.fallback?'Fallback':'',x.fallback?'retry':'')):[line('Empty','History is cleared when the server restarts.')])}
+async function engine(){try{eng=await api('engine');drawEngine();$('#enote').textContent=''}catch(e){$('#enote').textContent=e.message}}
+async function setMode(mode,model){try{eng=await api('engine/prefs',{mode,model});drawEngine();$('#enote').textContent=''}catch(e){$('#enote').textContent=e.message}}
+$('#eng').onclick=()=>{$('#engine').showModal();engine()};$('#eclose').onclick=()=>$('#engine').close();
+$('#engine').onclick=e=>{if(e.target===$('#engine'))$('#engine').close()};
+$('#model').onchange=e=>setMode('manual',e.target.value);
+$('#why').checked=showWhy;$('#why').onchange=e=>{showWhy=e.target.checked;try{localStorage.setItem('zeta_why',showWhy?'1':'0')}catch{}for(const w of document.querySelectorAll('.why'))w.hidden=!showWhy};
+engine();
 load().catch(()=>$('#err').textContent='Could not load chat history. Refresh to try again.');
 </script>

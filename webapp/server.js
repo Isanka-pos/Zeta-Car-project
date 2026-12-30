@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { ai } = require('../ai');
+const engine = require('../engine');
 const web = require('../web');
 const news = require('../news');
 const images = require('../images');
@@ -61,76 +61,81 @@ const ASK_LOGO = 'Logo eke thiyenna oni nama mokakda? (What name should the logo
 const ASK_IMAGE = 'Mona wage image ekakda oni? (What should the picture show?)';
 const WANT = /(logo|image|photo|pic|picture|wallpaper|ලෝගෝ)\S*\s.{0,20}?(ekak|ekk|එකක්).{0,15}?(ona|oni|one|denna|dipan|ඕන|දෙන්න)/i;
 
-const drawLogo = (name) => (name ? run('LOGO', name) : { text: ASK_LOGO });
+const drawLogo = (name, me) => (name ? run('LOGO', name, me) : { text: ASK_LOGO });
 
-function draw(logo, text) {
-  if (logo) return drawLogo(logoName(text));
+function draw(logo, text, me) {
+  if (logo) return drawLogo(logoName(text), me);
   const what = words(text, PICTURE_ONLY);
-  return what ? run('IMAGE', what) : { text: ASK_IMAGE };
+  return what ? run('IMAGE', what, me) : { text: ASK_IMAGE };
 }
 
-// ChatGPT reads each message first, then hands the job to a tool or a coding model
-const ROUTER = (process.env.ROUTER_ORDER || 'chatgpt,claude,kimi,deepseek,gemini').split(',').map((n) => n.trim());
+// The engine picks the model; in agent mode that model also hands jobs to tools
 const URL_TOOLS = web.NAMES;
 
 // Used only when no AI can be reached, so clear tool requests still work
-function byPattern(text, lang) {
+function byPattern(text, lang, me) {
   const tool = web.webIntent(text);
-  if (tool) return run(tool.name, tool.value);
-  if (news.isNewsRequest(text)) return run('NEWS', lang);
-  if (wantsNewImage(text) || (text.length <= 120 && WANT.test(text))) return draw(/logo|ලෝගෝ/i.test(text), text);
+  if (tool) return run(tool.name, tool.value, me);
+  if (news.isNewsRequest(text)) return run('NEWS', lang, me);
+  if (wantsNewImage(text) || (text.length <= 120 && WANT.test(text))) return draw(/logo|ලෝගෝ/i.test(text), text, me);
   return null;
 }
 
-async function ask(text, instruction, history, order, code) {
-  const sessionId = Buffer.from(JSON.stringify({ history })).toString('base64');
-  return ai({ message: text, sessionId, instruction, order, timeout: code ? 180000 : 60000, wait: code ? 120000 : 20000 });
+function ask(me, text, message, instruction, history, code) {
+  const isCode = code && !['DEBUGGING', 'CODING'].includes(engine.classify(text).category);
+  return engine.chat({ user: me, text, message, instruction, turns: history, category: isCode ? 'CODING' : undefined,
+    timeout: code ? 180000 : 60000, wait: code ? 120000 : 20000, budget: code ? 280000 : 140000 });
 }
 
 async function answer(text, mode, history, me) {
   const started = Date.now();
-  const done = (r, out) => ({ text: out, meta: `${r.model}, ${((Date.now() - started) / 1000).toFixed(1)}s` });
+  const done = (r, out) => ({ text: out, meta: `${r.route.name}, ${((Date.now() - started) / 1000).toFixed(1)}s`, route: r.route });
   const choice = chosenLanguage(text);
   if (choice) { langs.set(me, choice); return { text: choice === 'si' ? 'හරි, මින් පස්සේ සිංහලෙන් කතා කරන්නම්.' : 'Sure, I will reply in English.' }; }
   const say = mode === 'agent' && sayIntent(text); // the person's exact words are spoken
-  if (say) return run('VOICE', say);
+  if (say) return run('VOICE', say, me);
   const lang = langs.get(me) || (isSinglish(text) ? 'si' : undefined);
   const known = mode !== 'code' && identity(text, lang);
   if (known) return { text: known.replace(/<[^>]+>/g, '') };
   const rule = RULES[langs.get(me)];
   const write = async () => {
-    const r = await ask(text, [coder.RULE, rule].filter(Boolean).join(' '), history, undefined, true);
+    const r = await ask(me, text, text, [coder.RULE, rule].filter(Boolean).join(' '), history, true);
     return done(r, coder.repair(r.text));
   };
   if (mode === 'code') return write();
   const agent = mode === 'agent';
   // Logos are made directly, so only the name reaches the logo and never the whole sentence
-  if (agent && isLogoRequest(text)) return drawLogo(logoName(text));
+  if (agent && isLogoRequest(text)) return drawLogo(logoName(text), me);
   // The reply to "which name?" is the name itself
-  if (agent && history.at(-1)?.[1] === ASK_LOGO && text.length <= 60 && !/[?]|\b(epa|cancel|no|naha)\b|එපා/i.test(text)) return drawLogo(logoName(text));
+  if (agent && history.at(-1)?.[1] === ASK_LOGO && text.length <= 60 && !/[?]|\b(epa|cancel|no|naha)\b|එපා/i.test(text)) return drawLogo(logoName(text), me);
+  // No model here can read pictures, so say so instead of letting a text model guess
+  if (engine.classify(text).category === 'IMAGE_ANALYSIS') {
+    return { text: 'No configured model can read images, so I cannot analyse a picture yet. I can still help if you describe it or paste its text.' };
+  }
   const checked = await checkLinks(text);
   const report = checked.length ? `(Link check done just now: ${checked.map((c) => `${c.link} ${c.ok ? 'works' : 'does NOT work'}`).join('; ')})\n` : '';
   let r;
   try {
-    r = await ask(report + text, [PERSONA, agent && ROUTER_RULE, agent && TOOL_RULE, rule].filter(Boolean).join(' '), history, agent ? ROUTER : undefined);
+    const limits = 'You cannot browse the web or see images: say so if the question needs that, and do not invent current facts.';
+    r = await ask(me, text, report + text, [PERSONA, agent && ROUTER_RULE, agent && TOOL_RULE, rule, limits].filter(Boolean).join(' '), history);
   } catch (e) {
-    const out = agent && byPattern(text, lang || '');
+    const out = agent && e.status !== 422 && byPattern(text, lang || '', me);
     if (out) return out;
     throw e;
   }
   const call = agent && toolCall(r.text);
   if (!call) return done(r, fixIntro(r.text, text, lang));
   if (call.name === 'CODE') return write();
-  if (call.name === 'LOGO') return drawLogo(cleanValue(call.value) || logoName(text));
-  if (call.name === 'NEWS') return run('NEWS', call.value);
+  if (call.name === 'LOGO') return drawLogo(cleanValue(call.value) || logoName(text), me);
+  if (call.name === 'NEWS') return run('NEWS', call.value, me);
   if (URL_TOOLS.includes(call.name)) {
     const address = call.value || text;
-    return /[a-z0-9-]\.[a-z]{2,}/i.test(address) ? run(call.name, address) : { text: 'Which website address or link should I use?' };
+    return /[a-z0-9-]\.[a-z]{2,}/i.test(address) ? run(call.name, address, me) : { text: 'Which website address or link should I use?' };
   }
-  return run(call.name, call.value || (call.name === 'VOICE' ? history.at(-1)?.[1] : '') || '');
+  return run(call.name, call.value || (call.name === 'VOICE' ? history.at(-1)?.[1] : '') || '', me);
 }
 
-async function run(name, value = '') {
+async function run(name, value = '', me = '') {
   const meta = `Tool: ${name}`;
   if (name === 'NEWS') {
     const list = (await news.latest(/en/i.test(value) ? 'en' : 'si')).slice(0, 8);
@@ -138,11 +143,18 @@ async function run(name, value = '') {
     return { meta, text: 'Latest news', links: list.map((a) => ({ title: a.title, url: a.link })) };
   }
   if (!value) throw fail(400, 'Type something first');
-  if (name === 'IMAGE') { const r = await images.picture(value); return { meta, text: `Picture: ${value}`, files: [file(r.buffer, mime(r.ext), `zeta.${r.ext}`)] }; }
+  if (name === 'IMAGE') {
+    return engine.tool(me, 'flux', async () => {
+      const r = await images.picture(value);
+      return { meta, text: `Picture: ${value}`, files: [file(r.buffer, mime(r.ext), `zeta.${r.ext}`)] };
+    });
+  }
   if (name === 'LOGO') {
     const word = value.slice(0, 40);
-    const list = await images.logo(word, `${word} logo`, word.split(' ')[0]);
-    return { meta, text: `Logo templates for "${word}" (design.com)`, links: list.map((d) => ({ title: d.name, url: d.link, image: d.image })) };
+    return engine.tool(me, 'logo', async () => {
+      const list = await images.logo(word, `${word} logo`, word.split(' ')[0]);
+      return { meta, text: `Logo templates for "${word}" (design.com)`, links: list.map((d) => ({ title: d.name, url: d.link, image: d.image })) };
+    });
   }
   if (name === 'VOICE') return { meta, files: [file(await supun.voice(value.slice(0, 500)), 'audio/mpeg', 'zeta.mp3')] };
   if (!web.NAMES.includes(name)) throw fail(400, 'Unknown tool');
@@ -170,6 +182,12 @@ async function route(req, res) {
   if (route_ === 'GET /api/history') {
     return send([...chats].filter(([, c]) => c.user === me).map(([id, c]) => ({ id, title: c.title, at: c.at, turns: c.turns })).sort((a, b) => b.at - a.at));
   }
+  if (route_ === 'GET /api/engine') return send(engine.dashboard(me));
+  if (route_ === 'POST /api/engine/prefs') {
+    limit(`prefs ${ip}`, 30);
+    if (!engine.setPreference(me, data.mode, data.model)) throw fail(400, 'That mode or model is not available');
+    return send(engine.dashboard(me));
+  }
   const chat = chats.get(String(data.id));
   if (chat && chat.user !== me) throw fail(404, 'Chat not found');
   if (route_ === 'POST /api/delete') { if (chat) chats.delete(data.id); return send({}); }
@@ -180,7 +198,7 @@ async function route(req, res) {
   if (data.mode === 'chat' || data.mode === 'agent' || data.mode === 'code') {
     if (!text) throw fail(400, 'Type a message');
     out = await within(data.mode === 'code' ? 300000 : 150000, answer(text, data.mode, (chat?.turns || []).slice(-6).map(([u, a]) => [u.slice(0, 600), a.slice(0, 600)]), me));
-  } else out = await within(150000, run(String(data.mode), text));
+  } else out = await within(150000, run(String(data.mode), text, me));
   // Read again: the chat may have changed or been deleted while waiting
   const now = chats.get(String(data.id));
   if (chat && !now) return send(out);
@@ -197,9 +215,10 @@ function start(port = Number(process.env.WEB_PORT)) {
     if (!e.status) console.error('Web request failed:', e.message);
     if (res.headersSent) return res.end();
     res.writeHead(e.status || 502, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ error: e.status ? e.message : 'The service did not answer. Please try again.' }));
+    res.end(JSON.stringify({ error: e.status ? e.message : 'The service did not answer. Please try again.', route: e.route }));
   }));
   server.on('error', (e) => console.error('Web app failed:', e.message));
+  if (!(process.env.SUPUN_API_KEY || '').trim()) console.warn('SUPUN_API_KEY is empty: Claude, Kimi, DeepSeek, images and logos are off.');
   return server.listen(port, () => console.log(`Web app: http://localhost:${port}`));
 }
 

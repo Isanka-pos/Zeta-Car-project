@@ -2,7 +2,7 @@
 // Logo and picture APIs. Only real image bytes are accepted, so a broken file is never sent.
 const axios = require('axios');
 
-const KEY = () => (process.env.SUPUN_API_KEY || 'supun_fc3b117826735179bb0b1912fd5a8096').trim();
+const KEY = () => (process.env.SUPUN_API_KEY || '').trim();
 const BASE = 'https://supunofc.site/api/ai';
 const MAX = 10 * 1024 * 1024;
 
