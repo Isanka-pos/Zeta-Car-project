@@ -1,4 +1,6 @@
-.gradle/
-build/
-local.properties
-*.iml
+node_modules/
+.env
+data/
+downloads/
+bin/
+db.env
