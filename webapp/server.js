@@ -23,6 +23,7 @@ const { SavedMap } = require('../store');
 const chats = new SavedMap('web_chats');
 const hits = new Map();
 const langs = new SavedMap('web_lang');
+const autopilot = require('../autopilot').create({ chat: (a) => engine.chat(a), store: new SavedMap('web_tasks') });
 const PAGE = path.join(__dirname, 'index.html');
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -187,6 +188,12 @@ async function route(req, res) {
     limit(`prefs ${ip}`, 30);
     if (!engine.setPreference(me, data.mode, data.model)) throw fail(400, 'That mode or model is not available');
     return send(engine.dashboard(me));
+  }
+  if (route_ === 'GET /api/tasks') return send(autopilot.list(me));
+  if (route_ === 'POST /api/tasks') {
+    limit(`task ${ip}`, data.action === 'start' || data.action === 'retry' ? 5 : 30);
+    autopilot.act(me, data);
+    return send(autopilot.list(me));
   }
   const chat = chats.get(String(data.id));
   if (chat && chat.user !== me) throw fail(404, 'Chat not found');
