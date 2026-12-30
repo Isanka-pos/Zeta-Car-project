@@ -12,12 +12,17 @@ const coder = require('../coder');
 const supun = require('../supun');
 const { upscale } = require('../enhance');
 const { wantsNewImage } = require('../intent');
-const { PERSONA } = require('../persona');
+const { PERSONA, identity, fixIntro } = require('../persona');
+const { isSinglish, chosenLanguage, RULES } = require('../language');
+const { sayIntent } = require('../voice');
+const { TOOL_RULE, toolCall } = require('../tools');
+const { checkLinks } = require('../links');
 const { SavedMap } = require('../store');
 
 // Keys never contain ":" so the bot's broadcast list ignores web data
 const chats = new SavedMap('web_chats');
 const hits = new Map();
+const langs = new SavedMap('web_lang');
 const PAGE = path.join(__dirname, 'index.html');
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -48,7 +53,14 @@ function within(ms, job) {
   return Promise.race([job, late]).finally(() => clearTimeout(timer));
 }
 
-async function answer(text, mode, history) {
+async function answer(text, mode, history, me) {
+  const choice = chosenLanguage(text);
+  if (choice) { langs.set(me, choice); return { text: choice === 'si' ? 'හරි, මින් පස්සේ සිංහලෙන් කතා කරන්නම්.' : 'Sure, I will reply in English.' }; }
+  const say = mode === 'agent' && sayIntent(text);
+  if (say) return run('VOICE', say);
+  const lang = langs.get(me) || (isSinglish(text) ? 'si' : undefined);
+  const known = mode !== 'code' && identity(text, lang);
+  if (known) return { text: known.replace(/<[^>]+>/g, '') };
   const started = Date.now();
   if (mode === 'agent') {
     const tool = web.webIntent(text);
@@ -59,8 +71,14 @@ async function answer(text, mode, history) {
   }
   const sessionId = Buffer.from(JSON.stringify({ history })).toString('base64');
   const code = mode === 'code';
-  const r = await ai({ message: text, sessionId, instruction: code ? coder.RULE : PERSONA, timeout: code ? 180000 : 60000, wait: code ? 120000 : 30000 });
-  return { text: code ? coder.repair(r.text) : r.text, meta: `${r.model}, ${((Date.now() - started) / 1000).toFixed(1)}s` };
+  const checked = code ? [] : await checkLinks(text);
+  const report = checked.length ? `(Link check done just now: ${checked.map((c) => `${c.link} ${c.ok ? 'works' : 'does NOT work'}`).join('; ')})\n` : '';
+  const instruction = [code ? coder.RULE : PERSONA, mode === 'agent' && TOOL_RULE, RULES[langs.get(me)]].filter(Boolean).join(' ');
+  const r = await ai({ message: report + text, sessionId, instruction, timeout: code ? 180000 : 60000, wait: code ? 120000 : 30000 });
+  const call = mode === 'agent' && toolCall(r.text);
+  if (call?.name === 'CODE') return answer(text, 'code', history, me);
+  if (call) return run(call.name, call.value || history.at(-1)?.[1] || '');
+  return { text: code ? coder.repair(r.text) : fixIntro(r.text, text, lang), meta: `${r.model}, ${((Date.now() - started) / 1000).toFixed(1)}s` };
 }
 
 async function run(name, value = '') {
@@ -116,7 +134,7 @@ async function route(req, res) {
   }
   if (data.mode === 'chat' || data.mode === 'agent' || data.mode === 'code') {
     if (!text) throw fail(400, 'Type a message');
-    out = await within(data.mode === 'code' ? 300000 : 150000, answer(text, data.mode, (chat?.turns || []).slice(-6).map(([u, a]) => [u.slice(0, 600), a.slice(0, 600)])));
+    out = await within(data.mode === 'code' ? 300000 : 150000, answer(text, data.mode, (chat?.turns || []).slice(-6).map(([u, a]) => [u.slice(0, 600), a.slice(0, 600)]), me));
   } else out = await within(150000, run(String(data.mode), text));
   // Read again: the chat may have changed or been deleted while waiting
   const now = chats.get(String(data.id));
