@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZETA AI</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#dcecff"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap"><title>ZETA AI</title>
 <style>
 :root{color-scheme:dark;--bg:#070a1a;--card:#141a38cc;--line:#ffffff1c;--v:#8b5cf6;--c:#22d3ee}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -50,18 +50,41 @@ aside,header,footer{background:#ffffffb8}@media(max-width:700px){aside{backgroun
 #bg:after{background:repeating-linear-gradient(#fff0 0 47px,#1d4ed80d 48px),repeating-linear-gradient(90deg,#fff0 0 47px,#1d4ed80d 48px)}
 @keyframes flow{to{background-position:300% 0}}@keyframes float{50%{transform:translateY(-10px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+body,button,input,textarea,select{font-family:"Chakra Petch","Noto Sans Sinhala",system-ui,sans-serif}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:16px;text-align:center;line-height:1.2;-webkit-tap-highlight-color:transparent}
+svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button,header,footer,aside,select,.tile,.feat span{-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
+button:not(.go),.tile,.feat span{background:linear-gradient(145deg,#ffffffe0,#ffffff70);border:1px solid #fff;box-shadow:0 6px 18px #1d4ed826,inset 0 1px 0 #fff}
+.go{border:0;box-shadow:0 10px 24px #2563eb55,inset 0 1px 0 #ffffff70}
+header,footer{flex-wrap:nowrap;justify-content:center}header select{flex:1;min-width:0;max-width:420px;min-height:46px;text-align:center;text-align-last:center;border-radius:16px;-webkit-appearance:none;appearance:none}
+.sq{width:46px;padding:0;flex:none}footer{align-items:flex-end;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+header{padding-top:max(10px,env(safe-area-inset-top))}textarea{min-width:0;height:46px;border-radius:23px;font-size:16px;padding:11px 16px}
+#auth{margin:auto;width:min(520px,94vw);justify-items:stretch}#auth h1{font-size:18px;letter-spacing:4px}
+#auth h2{font-weight:700;text-transform:uppercase;font-size:clamp(28px,7vw,46px)}
+.tile{width:96px;height:96px;margin:auto;border-radius:28px;display:grid;place-items:center;color:#4338ca;animation:float 4s ease-in-out infinite}.tile .ic{width:52px;height:52px;stroke-width:1.8}
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.m button{margin:6px 8px 0 0;min-height:40px}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.feat div{display:grid;justify-items:center;gap:6px;font-size:13px;animation:rise .5s both}.feat span{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#1d4ed8}
+.feat div:nth-child(2){animation-delay:.1s}.feat div:nth-child(3){animation-delay:.2s}.feat div:nth-child(4){animation-delay:.3s}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));padding:0 4px}.chips h2{grid-column:1/-1}.chips button{min-height:64px;padding:12px}
+@media(max-width:700px){#menu{display:inline-flex}}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b></div>
-<div id="auth"><div class="orb" aria-hidden="true"></div><h1>ZETA AI 🦾</h1><h2>Meet Your Next Generation AI Agent</h2><span>One intelligent platform. Unlimited possibilities.</span>
-<button id="explore">Start Exploring</button><button class="go" id="launch">Launch AI Agent</button><span id="tools" hidden>AI chat and agent, coding help, image and logo tools, website and YouTube tools, Hiru news and text to speech.</span>
+<div id="auth"><div class="tile" data-ic="bot" aria-hidden="true"></div><h1>ZETA AI 🦾</h1><h2>Meet Your Next Generation AI Agent</h2><span>One intelligent platform. Unlimited possibilities.</span>
+<div class="cta"><button id="explore" data-ic="grid">Start Exploring</button><button class="go" id="launch" data-ic="spark">Launch AI Agent</button></div><div class="feat"><div><span data-ic="chat"></span>AI Chat</div><div><span data-ic="code"></span>Coding</div><div><span data-ic="image"></span>Images</div><div><span data-ic="globe"></span>Web Tools</div></div><span id="tools" hidden>AI chat and agent, coding help, image and logo tools, website and YouTube tools, Hiru news and text to speech.</span>
 <span id="err" role="alert"></span></div>
 <aside hidden><h1>ZETA AI 🦾</h1><button class="go" id="new">New chat</button><input id="find" aria-label="Search chats" placeholder="Search chats"><div id="list"></div><button id="out">Home</button></aside>
-<main hidden><header><button id="menu" aria-label="Menu">☰</button><select id="mode" aria-label="Tool"></select><button id="del">Delete chat</button></header>
+<main hidden><header><button class="sq" id="menu" data-ic="menu" data-only aria-label="Menu"></button><select id="mode" aria-label="Tool"></select><button class="sq" id="del" aria-label="Delete chat" title="Delete chat" data-ic="trash" data-only></button></header>
 <div id="log"></div>
-<footer><input type="file" id="img" accept="image/png,image/jpeg,image/webp" hidden><button id="up">Enhance image</button><button id="mic" aria-label="Voice input">🎤</button>
-<textarea id="text" aria-label="Message" rows="2" placeholder="Message, link or prompt"></textarea><button class="go" id="send">Send</button></footer></main>
+<footer><input type="file" id="img" accept="image/png,image/jpeg,image/webp" hidden><button class="sq" id="up" aria-label="Enhance image" title="Enhance image" data-ic="image" data-only></button><button class="sq" id="mic" data-ic="mic" data-only aria-label="Voice input"></button>
+<textarea id="text" aria-label="Message" rows="2" placeholder="Ask anything"></textarea><button class="sq go" id="send" aria-label="Send" title="Send" data-ic="send" data-only></button></footer></main>
 <script>
+const IC={bot:'M12 8V4M7 8h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3zM9 13v2M15 13v2M2 13v2M22 13v2',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',chat:'M21 12a8 8 0 0 1-11.5 7L4 20l1-5.500A8 8 0 1 1 21 12z',code:'M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14',image:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',menu:'M4 7h16M4 12h16M4 17h16',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',send:'M12 19V5M5 12l7-7 7 7',stop:'M7 7h10v10H7z',plus:'M12 5v14M5 12h14',home:'M3 11l9-8 9 8M5 10v10h14V10',news:'M4 5h16v14H4zM8 9h8M8 13h8M8 17h5'};
+function icon(n){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');p.setAttribute('d',IC[n]);s.append(p);return s}
+function sendState(busy){const b=document.querySelector('#send');b.replaceChildren(icon(busy?'stop':'send'));b.setAttribute('aria-label',busy?'Stop':'Send')}
+for(const e of document.querySelectorAll('[data-ic]'))e.prepend(icon(e.dataset.ic));
+for(const[i,n]of[['new','plus'],['out','home']])document.getElementById(i).prepend(icon(n));
 const $=q=>document.querySelector(q),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 let id,chats=[],ctl;
 const modes={agent:'AI Agent',chat:'AI Chat',code:'Coding Agent',IMAGE:'Image Studio',LOGO:'Logo Maker',NEWS:'Hiru News',VOICE:'Text to speech',SITECHECK:'Website check',DNS:'DNS lookup',SCREENSHOT:'Screenshot',SUBDOMAIN:'Subdomain finder',CLONE:'Website front-end copy',YTTHUMB:'YouTube thumbnail',YTCOPY:'YouTube copyright',YTMONEY:'YouTube monetization',YTCHANNEL:'YouTube channel and RSS',FB:'Facebook video',WACHANNEL:'WhatsApp channel'};
@@ -80,7 +103,7 @@ for(const f of d.files||[]){const t=f.url.slice(5,10),x=el(t==='image'?'img':t==
 for(const l of d.links||[]){if(!/^https?:/.test(l.url))continue;const a=el('a',l.title);a.href=l.url;a.target='_blank';a.rel='noopener';if(l.image){const i=el('img');i.src=l.image;i.alt='';i.loading='lazy';a.append(i)}m.append(el('br'),a)}
 if(!user&&d.text)m.append(el('br'),copy(d.text,'Copy reply'));
 if(d.meta)m.append(el('small',d.meta));add(m,user);return m}
-function empty(){const c=el('div','','chips');c.append(el('h2','What can I help with?'));for(const t of['Write a JavaScript debounce function','ada news denna','Check github.com status','Create a logo for Zeta']){const b=el('button',t);b.onclick=()=>{$('#mode').value='agent';send({},t)};c.append(b)}$('#log').replaceChildren(c)}
+function empty(){const c=el('div','','chips');c.append(el('h2','What can I help with?'));for(const t of['Write a JavaScript debounce function','ada news denna','Check github.com status','Create a logo for Zeta']){const b=el('button',t);b.prepend(icon(t.startsWith('Write')?'code':t.includes('news')?'news':t.startsWith('Check')?'globe':'image'));b.onclick=()=>{$('#mode').value='agent';send({},t)};c.append(b)}$('#log').replaceChildren(c)}
 function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const b=el('button',c.title);b.style.width='100%';if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};return b}))}
 let view=0;
 function free(){for(const a of document.querySelectorAll('#log a[href^="blob:"]'))URL.revokeObjectURL(a.href)}
@@ -89,14 +112,14 @@ async function load(){chats=await api('history');list()}
 function enter(){$('#auth').hidden=true;$('aside').hidden=$('main').hidden=false;if(!$('#log').childElementCount)empty()}
 async function send(extra={},text=$('#text').value.trim(),again){const mode=$('#mode').value;if(ctl||(!text&&!extra.image&&mode!=='NEWS'))return;
 $('#log .chips')?.remove();if(!again)show({text:text||(extra.image?'Enhance image':modes[mode])},1);$('#text').value='';
-const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;$('#send').textContent='Stop';
+const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;sendState(true);
 const wait=el('div','','m'),label=el('span','Waiting for reply');wait.setAttribute('role','status');wait.append(el('i','','dot'),label);add(wait,true);
 const tick=setInterval(()=>label.textContent=`Waiting for reply, ${Math.round((Date.now()-t0)/1000)}s`,1000),limit=setTimeout(()=>{late=true;c.abort()},330000);
 try{const d=await api('chat',{id,mode,text,...extra},c.signal);if(at!==view)return;wait.remove();const m=show(d);id=d.id||id;
 if(['chat','agent','code'].includes(mode)&&text){const b=el('button','Ask again');b.onclick=()=>{$('#mode').value=mode;send(extra,text)};m.append(b)}
 chats=await api('history');list()}
 catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();$('#mode').value=mode;send(extra,text,true)};wait.append(b)}
-finally{clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;$('#send').textContent='Send'}}}
+finally{clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;sendState(false)}}}
 $('#send').onclick=()=>ctl?ctl.abort():send();
 $('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
 $('#new').onclick=()=>{open_();$('aside').classList.remove('open')};$('#find').oninput=list;$('#menu').onclick=()=>$('aside').classList.toggle('open');
