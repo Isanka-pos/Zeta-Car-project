@@ -187,11 +187,18 @@ pre+button{margin-right:10px}
 /* bolder labels and controls */
 .tags li,.feat div,.chips button,.quick button,.cta button,aside button,summary,#sub,.m strong{font-weight:700}
 #auth p{font-weight:600}
-.row{display:flex;gap:4px}#list .row button:first-child{flex:1;min-width:0}#list .row .more{flex:none;width:44px;padding:0}#list .ic{width:16px;height:16px;vertical-align:-3px;margin-right:6px}#list .more .ic{margin:0}
+.chatrow{display:flex;gap:6px;min-width:0;flex:none}#list .chatrow button:first-child{flex:1;width:auto;min-width:0}#list .chatrow .more{flex:none;width:44px;padding:0}#list .ic{width:16px;height:16px;vertical-align:-3px;margin-right:6px}#list .more .ic{margin:0}
 #opts{width:min(340px,calc(100% - 24px));padding:16px;border-radius:20px;background:var(--bg2);color:var(--ink);border:1px solid rgba(var(--a),.5)}#opts[open]{display:grid;gap:8px}
 #oname{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}#oerr{margin:0;color:#fca5a5}#oerr:empty{display:none}
 .typing button,.typing a[download]{display:none}
 @media print{body{display:block;height:auto;overflow:visible;background:#fff;color:#000}#bg,aside,header,footer,dialog,#auth,.m button,.m small,.why{display:none!important}main,#log{display:block;height:auto;overflow:visible}.m,.m.u,pre,.k{background:#fff!important;color:#000!important;box-shadow:none;border:1px solid #ccc;max-width:100%;animation:none}pre{white-space:pre-wrap}pre *{color:#000!important}}
+/* sidebar never pans sideways; clearer options menu */
+aside{overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}aside>*,#list{min-width:0;max-width:100%}
+#opts{width:min(340px,calc(100% - 32px));box-shadow:0 24px 70px #000c,0 0 40px rgba(var(--a),.25)}
+#opts::backdrop{background:rgba(0,0,0,.82)}
+#opts b{font-size:16px;text-align:center}#opts button{min-height:48px;justify-content:flex-start;padding-inline:16px;font-weight:700}
+#opts #osave{justify-content:center;background:var(--grad);border:0}#opts #oclose{justify-content:center;background:none}
+#opts .ic{width:18px;height:18px;color:var(--c)}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -210,7 +217,7 @@ pre+button{margin-right:10px}
 <div class="body"><div><h3>Routing mode</h3><div id="modes"></div><select id="model" aria-label="Model" hidden></select></div><p id="enote" role="alert"></p>
 <div><h3>Last request</h3><dl class="grid" id="last"></dl></div><div><h3>Models</h3><div id="models"></div></div><div><h3>Selection history</h3><div id="hist"></div></div>
 <label><input type="checkbox" id="why"> Show why a model was chosen</label></div></dialog>
-<dialog id="opts" aria-label="Chat options"><input id="oname" maxlength="80" aria-label="Chat name"><button id="osave">Save name</button><button id="opin"><span></span></button><button id="otxt">Export as text</button><button id="opdf">Save as PDF</button><p id="oerr" role="alert"></p><button id="oclose">Close</button></dialog>
+<dialog id="opts" aria-label="Chat options"><b>Chat options</b><input id="oname" maxlength="80" aria-label="Chat name"><button id="osave">Save name</button><button id="opin" autofocus><span></span></button><button id="otxt">Export as text</button><button id="opdf">Save as PDF</button><p id="oerr" role="alert"></p><button id="oclose">Close</button></dialog>
 <dialog id="pic" aria-label="Image preview"><button class="sq" aria-label="Close">&#10005;</button><img alt=""><a>Download image</a></dialog>
 <dialog id="ap" aria-label="Autopilot"><div class="top"><b class="brand">Autopilot</b><button class="sq" id="apclose" aria-label="Close">&#10005;</button></div>
 <div class="body"><textarea id="apgoal" rows="3" maxlength="4000" aria-label="Task" placeholder="Describe a task"></textarea><button class="go" id="apstart">Start task</button><p id="aperr" role="alert"></p><div id="aptask"></div><div id="aphist"></div></div></dialog>
@@ -240,7 +247,7 @@ if(d.meta)m.append(el('small',d.meta));if(d.route){const w=el('span',d.route.rea
 function empty(){const c=el('div','','chips');c.append(el('h2','What can I help with?'));for(const t of['Write code for a JavaScript debounce','Ada news denna','Check github.com status','Create a logo for Zeta']){const b=el('button',t);b.prepend(icon(t.startsWith('Write')?'code':t.includes('news')?'news':t.startsWith('Check')?'globe':'image'));b.onclick=()=>{b.classList.add('sel');setTimeout(()=>send(t),220)};c.append(b)}$('#log').replaceChildren(c)}
 const svg=d=>{const n='http://www.w3.org/2000/svg',v=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path');for(const[k,x]of[['viewBox','0 0 24 24'],['class','ic'],['fill','none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']])v.setAttribute(k,x);p.setAttribute('d',d);v.append(p);return v};
 const PIN='M9 4h6l-1 6 4 4H6l4-4zM12 14v7';
-function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const row=el('div','','row'),b=el('button',c.title),m=el('button','','more');if(c.pinned)b.prepend(svg(PIN));if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};m.append(svg('M5 12h.01M12 12h.01M19 12h.01'));m.setAttribute('aria-label','Options for '+c.title);m.onclick=()=>options(c);row.append(b,m);return row}));if(!$('#list').childElementCount)$('#list').append(el('p',chats.length?'No chats match your search':'No conversations yet'))}
+function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const row=el('div','','chatrow'),b=el('button',c.title),m=el('button','','more');if(c.pinned)b.prepend(svg(PIN));if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};m.append(svg('M5 12h.01M12 12h.01M19 12h.01'));m.setAttribute('aria-label','Options for '+c.title);m.onclick=()=>options(c);row.append(b,m);return row}));if(!$('#list').childElementCount)$('#list').append(el('p',chats.length?'No chats match your search':'No conversations yet'))}
 let chosen;
 function options(c){chosen=c;$('#oname').value=c.title;$('#opin span').textContent=c.pinned?'Unpin chat':'Pin chat';$('#oerr').textContent='';$('#opts').showModal()}
 async function meta(body){try{await api('chat-meta',{id:chosen.id,...body});chats=await api('history');list();$('#opts').close()}catch(e){$('#oerr').textContent=e.message}}
