@@ -175,7 +175,8 @@ async function route(req, res) {
   }
   const me = crypto.createHash('sha256').update(vid).digest('hex');
   if (req.method === 'GET' && url.pathname === '/') {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff' });
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
+      'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https:; media-src data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" });
     return fs.createReadStream(PAGE).pipe(res);
   }
   const data = req.method === 'POST' ? await body(req) : {};

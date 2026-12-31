@@ -114,35 +114,6 @@ footer{flex:none;width:min(860px,100% - 20px);margin:0 auto max(10px,env(safe-ar
 .tag.working{color:#6ee7b7;border-color:#34d39977}.tag.failing{color:#fca5a5;border-color:#f8717177}.tag.retry{color:#fcd34d;border-color:#fbbf2477}
 #engine label{display:flex;align-items:center;gap:8px;font-size:13px}#enote{margin:0;color:#fca5a5;font-size:13px}#enote:empty{display:none}
 @media(max-width:460px){header{gap:6px}header .avatar{display:none}header .sq{width:40px;height:40px;min-height:40px}}
-/* V21 midnight aurora theme */
-:root{color-scheme:dark;--ink:#eaedff;--dim:#9ca6cf;--v:#8b6cff;--b:#7db4ff;--c:#35d9f0;--line:#a5b4ff26;--glass:#151c3ecc;--grad:linear-gradient(120deg,#6d3fe0,#4f4fd8 55%,#0d7fa8);--hex:none}
-body{background:#080d22;font:400 15px/1.65 Sora,"Noto Sans Sinhala",system-ui,sans-serif}
-.brand{font-family:Sora,system-ui,sans-serif;letter-spacing:.04em}
-button{font-weight:600;border-radius:12px;box-shadow:none}button:hover{box-shadow:0 0 0 1px var(--v)}
-.go{animation:none}.hex{clip-path:none;border-radius:14px}
-#bg:before{opacity:.5}
-#bg b:nth-child(1){width:90vmax;height:70vmax;top:-35vmax;right:-35vmax;background:radial-gradient(closest-side,#7c4dff55,#0000)}
-#bg b:nth-child(2){width:90vmax;height:70vmax;bottom:-38vmax;left:-35vmax;background:radial-gradient(closest-side,#10c8e83d,#0000)}
-#bg b:nth-child(3){inset:-120px;width:auto;height:auto;clip-path:none;background:radial-gradient(#bcd4ff66 1px,#0000 1.6px) 0 0/97px 113px,radial-gradient(#35d9f055 1px,#0000 1.6px) 41px 67px/151px 131px;animation:float 40s linear infinite alternate}
-#bg b:nth-child(4),#bg b:nth-child(6){opacity:.35}#bg b:nth-child(5){border-width:1px;border-color:#8b6cff66}
-aside{background:#0b112bf5}aside input,summary{background:#151c3e;color:var(--ink)}
-#auth h1{color:var(--ink)}#auth h2{text-transform:none;letter-spacing:-.02em;background-image:linear-gradient(100deg,#fff,#b9a8ff,#6fe4f5)}
-.cta button{text-transform:none;letter-spacing:0}.feat div{border-radius:16px}
-header{margin-top:max(8px,env(safe-area-inset-top));border-radius:18px;background:#111838e6;border:1px solid var(--line);box-shadow:0 8px 28px #0006}header:before{display:none}header:after{height:1px}
-header .avatar{background:var(--grad)}#sub{cursor:pointer;overflow:hidden;text-overflow:ellipsis}
-.m{border:1px solid var(--line);border-radius:6px 18px 18px 18px;box-shadow:0 8px 24px #0004;animation-duration:.25s}
-.m.u{border:0;border-radius:18px 6px 18px 18px}
-.m small{margin-top:8px;font-size:12px}
-pre{background:#050819;border:1px solid var(--line);font:13px/1.6 ui-monospace,Consolas,monospace;max-width:100%}
-.m code{background:#8b6cff30}.m button{font-size:13px}
-.chips h2{background-image:linear-gradient(100deg,#fff,#a99bff)}.chips button{border-radius:16px;min-width:0}
-.quick button{border-radius:20px;background:#151c3ee6}
-.dock{border:1px solid #8b6cff66;border-radius:22px;background:#121939;transition:box-shadow .2s,border-color .2s}
-.dock:focus-within{border-color:var(--c);box-shadow:0 0 0 3px #35d9f033,0 10px 34px #6d3fe055}
-.dock .sq{clip-path:none;border-radius:15px}#mic{background:#8b6cff2b;color:#c9bfff}#mic.on{background:#e0487a;color:#fff}
-#engine{border-radius:20px}#engine[open]{animation-duration:.25s}
-@media(max-width:760px){aside{width:min(300px,86vw);visibility:hidden;transition:transform .25s,visibility .25s}aside.open{visibility:visible}aside.open~main:after{content:"";position:fixed;inset:0;background:#02051099;z-index:4}}
-@keyframes float{to{transform:translate3d(60px,-90px,0)}}
 #ap{width:min(640px,calc(100% - 16px));max-height:90dvh;padding:0;border:1px solid #8b6cff66;border-radius:20px;background:#0d1432f7;color:var(--ink)}
 #ap[open]{display:flex;flex-direction:column;animation:rise .25s both}#ap::backdrop{background:#02051099}
 #ap .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -152,6 +123,49 @@ pre{background:#050819;border:1px solid var(--line);font:13px/1.6 ui-monospace,C
 #ap .card{padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--dim)}
 #ap .working{border-left-color:var(--c)}#ap .done{border-left-color:#6ee7b7}#ap .failed{border-left-color:#f87171}
 #ap small{display:block;color:var(--dim)}#ap progress{width:100%;accent-color:var(--c)}#ap .out{white-space:pre-wrap}#aperr{margin:0;color:#fca5a5}#aperr:empty{display:none}
+#log .m img{display:block;width:100%;max-width:420px;height:auto;max-height:60dvh;object-fit:contain;border-radius:14px;cursor:zoom-in}
+#pic{max-width:96vw;max-height:94dvh;padding:12px;border:1px solid var(--line);border-radius:18px;background:#080d22;color:var(--ink);text-align:center}
+#pic[open]{animation:rise .2s both}#pic::backdrop{background:#000c}#pic img{display:block;max-width:100%;max-height:74dvh;margin:8px auto;object-fit:contain}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}button:active{transform:scale(.97)}button:disabled{opacity:.55}
+/* ZETA design system: every colour comes from these tokens */
+:root{color-scheme:dark;--bg:#080b18;--bg2:#0d1224;--surface:#111a30;--a:99,102,241;--a2:139,92,246;--a3:34,211,238;--v:#8b8ef8;--b:#93c5fd;--c:#22d3ee;--ink:#f8fafc;--dim:#94a3b8;--line:rgba(148,163,184,.14);--glass:rgba(17,26,48,.86);--grad:linear-gradient(120deg,#4f46e5,#7c3aed,#4f46e5);--hex:none;--t:.22s;--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=midnight]{--bg:#050b1f;--bg2:#09132e;--surface:#0f1d42;--a:59,130,246;--a2:99,102,241;--a3:96,165,250;--v:#60a5fa;--c:#7dd3fc;--grad:linear-gradient(120deg,#1d4ed8,#4338ca,#1d4ed8)}
+:root[data-theme=purple]{--bg:#0e0818;--bg2:#160d26;--surface:#201338;--a:147,51,234;--a2:192,38,211;--a3:167,139,250;--v:#c084fc;--c:#e879f9;--grad:linear-gradient(120deg,#7e22ce,#a21caf,#7e22ce)}
+:root[data-theme=ocean]{--bg:#04121a;--bg2:#071c27;--surface:#0c2a38;--a:8,145,178;--a2:37,99,235;--a3:45,212,191;--v:#22d3ee;--c:#5eead4;--grad:linear-gradient(120deg,#0e7490,#1d4ed8,#0e7490)}
+body{background:var(--bg);transition:background-color .4s;font:400 15px/1.65 Sora,"Noto Sans Sinhala",system-ui,sans-serif}
+.brand{font-family:Sora,system-ui,sans-serif}
+#bg:before{opacity:1;background:linear-gradient(var(--line) 1px,#0000 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/44px 44px;-webkit-mask:radial-gradient(#000,#0000 80%);mask:radial-gradient(#000,#0000 80%);opacity:.5}
+#bg:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 0,rgba(var(--a),.22),#0000),radial-gradient(50% 40% at 90% 70%,rgba(var(--a2),.16),#0000);animation:glow 9s ease-in-out infinite alternate}
+#bg b:nth-child(1){background:radial-gradient(closest-side,rgba(var(--a),.34),#0000)}#bg b:nth-child(2){background:radial-gradient(closest-side,rgba(var(--a3),.2),#0000)}
+#bg b:nth-child(3){background:radial-gradient(rgba(var(--a3),.55) 1px,#0000 1.6px) 0 0/97px 113px,radial-gradient(rgba(var(--a2),.6) 1px,#0000 1.6px) 41px 67px/151px 131px}
+#bg b:nth-child(5){border:1px solid rgba(var(--a2),.4)}#bg b:nth-child(4),#bg b:nth-child(6){opacity:.25}
+@keyframes glow{to{opacity:.45;transform:scale(1.08)}}@keyframes float{to{transform:translate3d(60px,-90px,0)}}@keyframes appear{from{opacity:0;transform:translateY(8px)}}@keyframes slide{from{opacity:0;transform:translateX(14px)}}@keyframes blink{50%{opacity:.25}}
+aside{background:var(--bg2)}aside input,summary,select,#apgoal{background:var(--surface);color:var(--ink);border:1px solid var(--line);transition:border-color var(--t),box-shadow var(--t)}
+aside input:focus,select:focus,#apgoal:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(var(--a3),.2)}
+header{margin-top:max(8px,env(safe-area-inset-top));border:1px solid var(--line);border-radius:18px;background:var(--glass);box-shadow:0 8px 28px #0006;animation:appear .35s var(--ease)}header:before{display:none}header:after{height:1px;background:linear-gradient(90deg,#0000,var(--c),#0000)}
+header .avatar{background:var(--grad)}#sub{cursor:pointer;color:var(--c);overflow:hidden;text-overflow:ellipsis}
+button{font-weight:600;border-radius:12px;border:1px solid var(--line);background-color:var(--glass);box-shadow:none;transition:transform var(--t) var(--ease),box-shadow var(--t),border-color var(--t),background-position .5s}
+@media(hover:hover){button:hover{border-color:var(--v);box-shadow:0 6px 18px rgba(var(--a),.28);transform:translateY(-2px)}.m:hover{border-color:rgba(var(--a3),.35)}#log .m img:hover{transform:scale(1.015)}}
+button:active{transform:scale(.96)}button:disabled{opacity:.5;cursor:wait;transform:none}button.ok{border-color:#34d399;color:#6ee7b7}
+.go{background:var(--grad);background-size:220% 100%;animation:none;border:0}.go:hover{background-position:100% 0}
+.hex,.dock .sq{clip-path:none;border-radius:14px}
+.m{background:var(--glass);border:1px solid var(--line);border-radius:6px 18px 18px;box-shadow:0 8px 24px #0004;animation:appear .3s var(--ease);transition:border-color var(--t)}
+.m.u{background:var(--grad);border:0;border-radius:18px 6px 18px 18px;animation-name:slide}.m small{margin-top:8px;font-size:12px}.m code{background:rgba(var(--a),.28)}.m a{color:var(--b)}.m.u a{color:#fff}
+pre{background:var(--bg);border:1px solid var(--line);font:13px/1.6 ui-monospace,Consolas,monospace;max-width:100%}
+.dot{clip-path:none;width:8px;height:8px;border-radius:50%;background:var(--c);position:relative;margin:0 34px 0 2px;animation:blink 1.2s infinite}.dot:before,.dot:after{content:"";position:absolute;left:13px;width:8px;height:8px;border-radius:50%;background:var(--v);animation:blink 1.2s .2s infinite}.dot:after{left:26px;animation-delay:.4s}
+.dock{background:var(--surface);border:1px solid rgba(var(--a),.55);border-radius:22px;transition:box-shadow var(--t),border-color var(--t)}.dock:focus-within{border-color:var(--c);box-shadow:0 0 0 3px rgba(var(--a3),.2),0 10px 34px rgba(var(--a),.35)}.dock textarea::placeholder{color:var(--dim)}
+#mic{background:rgba(var(--a),.2);color:var(--ink)}#mic.on{background:#e0487a;color:#fff;animation:blink 1.4s infinite}
+.chips h2,#auth h2{background-image:linear-gradient(100deg,var(--ink),var(--v),var(--c))}#auth h1{color:var(--ink)}.chips>*{animation:appear .4s var(--ease) backwards}.chips>:nth-child(3){animation-delay:.06s}.chips>:nth-child(4){animation-delay:.12s}.chips>:nth-child(5){animation-delay:.18s}
+.chips button{border-radius:16px}.chips button .ic{clip-path:none;border-radius:12px}
+.quick button{border-radius:20px}#list button{animation:appear .25s backwards}[aria-current=true]{border-color:var(--c);box-shadow:inset 3px 0 0 var(--c)}
+#engine,#ap,#pic{background:var(--bg2);color:var(--ink);border:1px solid rgba(var(--a),.5);border-radius:20px}
+dialog{opacity:0;transform:scale(.95);transition:opacity var(--t),transform var(--t) var(--ease),overlay var(--t) allow-discrete,display var(--t) allow-discrete}#engine[open],#ap[open],#pic[open],dialog[open]{opacity:1;transform:none;animation:none}
+@starting-style{#engine[open],#ap[open],#pic[open],dialog[open]{opacity:0;transform:scale(.95)}}dialog::backdrop{background:#02040cb3}
+#log .m img{background:var(--surface);transition:transform var(--t)}#log .m img:not(.in){min-height:120px;animation:blink 1.2s infinite}#log .m img.in{animation:appear .35s}
+#ap .card{animation:appear .3s backwards;transition:border-color .4s}#ap .working{box-shadow:0 0 18px rgba(var(--a3),.25)}#ap .working b:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--c);animation:blink 1s infinite}
+#theme{width:100%;min-height:44px;border-radius:12px;padding:0 10px}
+@media(max-width:760px){aside{width:min(300px,86vw);visibility:hidden;transition:transform .28s var(--ease),visibility .28s}aside.open{visibility:visible}aside.open~main:after{content:"";position:fixed;inset:0;background:#02040c99;z-index:4;animation:appear .25s}#bg b:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -161,7 +175,7 @@ pre{background:#050819;border:1px solid var(--line);font:13px/1.6 ui-monospace,C
 <aside hidden><h1 class="brand" data-ic="bot">ZETA AI AGENT</h1><button class="go" id="new">New chat</button><button id="apopen">Autopilot</button><input id="find" aria-label="Search chats" placeholder="Search chats"><div id="list"></div><h3>Tools</h3><button class="tool" data-ic="globe" data-p='Check github.com status'>Website check</button><button class="tool" data-ic="globe" data-p='github.com dns'>DNS lookup</button><button class="tool" data-ic="image" data-p='screenshot github.com'>Screenshot</button><button class="tool" data-ic="globe" data-p='subdomain github.com'>Subdomains</button><button class="tool" data-ic="code" data-p='clone example.com'>Website copy</button><button class="tool" data-ic="image" data-p='thumbnail https://youtu.be/dQw4w9WgXcQ'>YouTube thumbnail</button><button class="tool" data-ic="globe" data-p='copyright https://youtu.be/dQw4w9WgXcQ'>YouTube copyright</button><button class="tool" data-ic="globe" data-p='monetization https://youtu.be/dQw4w9WgXcQ'>YouTube money</button><button class="tool" data-ic="globe" data-p='channel https://youtu.be/dQw4w9WgXcQ'>YouTube channel</button><button class="tool" data-ic="image" data-p='create an image of a blue city'>Make an image</button><button class="tool" data-ic="spark" data-p='create a logo for Zeta'>Make a logo</button><button class="tool" data-ic="news" data-p='ada news denna'>Hiru news</button><button class="tool" data-ic="mic" data-p='say "hello friends" in voice'>Text to voice</button><button class="tool" data-ic="code" data-p='Write code for a JavaScript debounce'>Write code</button><p>Facebook video or WhatsApp channel: paste the link.</p>
 <details><summary>Terms of use</summary><p>Use ZETA AI lawfully. Do not copy sites or videos you have no right to use. AI answers can be wrong, so check important facts.</p></details>
 <details><summary>Privacy</summary><p>Your messages, links and images are sent to outside AI and tool services. Chat text is saved on this server and linked to a cookie in this browser. Do not type passwords or card numbers.</p></details>
-<details><summary>About</summary><p>ZETA AI is one agent for chat, code, images, news, voice and web tools.</p></details><button id="settings">Model settings</button><button id="out">Home</button></aside>
+<details><summary>About</summary><p>ZETA AI is one agent for chat, code, images, news, voice and web tools.</p></details><select id="theme" aria-label="Theme"><option value="dark">Premium Dark</option><option value="midnight">Midnight Blue</option><option value="purple">Cyber Purple</option><option value="ocean">Ocean Cyan</option></select><button id="settings">Model settings</button><button id="out">Home</button></aside>
 <main hidden><header><button class="sq" id="menu" data-ic="menu" aria-label="Menu"></button><span class="hex avatar" data-ic="bot" aria-hidden="true"></span><div class="who"><b id="title" class="brand">ZETA AI</b><span id="sub" role="status">Agent mode</span></div><button class="sq" id="eng" aria-label="Model engine" title="Model engine" data-ic="chip"></button><button class="sq" id="new2" aria-label="New chat" title="New chat"></button><button class="sq" id="del" aria-label="Delete chat" title="Delete chat" data-ic="trash"></button></header>
 <div id="log"></div>
 <footer><div class="quick"><button data-ic="spark" data-q="Zeta kiyala logo ekak hadanna" data-sel="Zeta">Logo</button><button data-ic="image" data-q="create an image of a blue city" data-sel="a blue city">Image</button><button data-ic="news" data-q="ada news denna">News</button><button data-ic="code" data-q="Write code for a JavaScript debounce" data-sel="a JavaScript debounce">Code</button><button data-ic="mic" data-q='say "hello friends" in voice' data-sel="hello friends">Voice</button></div>
@@ -170,6 +184,7 @@ pre{background:#050819;border:1px solid var(--line);font:13px/1.6 ui-monospace,C
 <div class="body"><div><h3>Routing mode</h3><div id="modes"></div><select id="model" aria-label="Model" hidden></select></div><p id="enote" role="alert"></p>
 <div><h3>Last request</h3><dl class="grid" id="last"></dl></div><div><h3>Models</h3><div id="models"></div></div><div><h3>Selection history</h3><div id="hist"></div></div>
 <label><input type="checkbox" id="why"> Show why a model was chosen</label></div></dialog>
+<dialog id="pic" aria-label="Image preview"><button class="sq" aria-label="Close">&#10005;</button><img alt=""><a>Download image</a></dialog>
 <dialog id="ap" aria-label="Autopilot"><div class="top"><b class="brand">Autopilot</b><button class="sq" id="apclose" aria-label="Close">&#10005;</button></div>
 <div class="body"><textarea id="apgoal" rows="3" maxlength="4000" aria-label="Task" placeholder="Describe a task"></textarea><button class="go" id="apstart">Start task</button><p id="aperr" role="alert"></p><div id="aptask"></div><div id="aphist"></div></div></dialog>
 <script>
@@ -183,15 +198,15 @@ let id,chats=[],ctl;
 async function api(path,body,signal){const r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal}:{});const d=await r.json().catch(()=>({error:'Server error '+r.status}));if(!r.ok||d.error)throw Error(d.error||'Server error');return d}
 // Safe rendering: text only ever enters the page as text nodes
 const noEmoji=t=>t.replace(/(?![©®™])\p{Extended_Pictographic}|[\uFE0F\u200D\u20E3]|[\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}]/gu,(x,i,s)=>x==='\u200D'&&/[\u0D80-\u0DFF]/.test(s[i-1]||'')?x:'').replace(/ {2,}/g,' ');
-function inline(p,t){t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).forEach((x,i)=>p.append(i%2?el(x[0]==='*'?'strong':'code',x.replace(/^(\*\*|`)|(\*\*|`)$/g,'')):x))}
+function inline(p,t){t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|(?<![\w*])\*(?![\s*])[^*\n]+(?<![\s*])\*(?![\w*])|https?:\/\/[^\s<>()"'`*]*[^\s<>()"'`*.,;:!?])/).forEach((x,i)=>{if(!(i%2))return p.append(x);if(x.startsWith('http')){const a=el('a',x);a.href=x;a.target='_blank';a.rel='noopener noreferrer';return p.append(a)}const n=x.startsWith('**')?2:1;p.append(el(n===2?'strong':x[0]==='`'?'code':'em',x.slice(n,-n)))})}
 function paint(code,lang){const pre=el('pre'),hash=/py|sh|bash|ya?ml/.test(lang)?'|#.*':'';
 code.split(new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|(?<![:\\\\])\\/\\/.*'+hash+'|"(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`[^`]*`|\\b(?:const|let|var|function|return|if|else|for|while|class|import|from|def|async|await|new|try|catch)\\b|\\b\\d+\\b)')).forEach((x,i)=>pre.append(i%2?el('span',x,/^(\/|#)/.test(x)?'c':/^["'`]/.test(x)?'s':/^\d/.test(x)?'n':'k'):x));return pre}
-function copy(t,n='Copy'){const b=el('button',n);b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy not allowed'}setTimeout(()=>b.textContent=n,1500)};return b}
+function copy(t,n='Copy'){const b=el('button',n);b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied';b.classList.add('ok')}catch{b.textContent='Copy not allowed'}setTimeout(()=>{b.textContent=n;b.classList.remove('ok')},1500)};return b}
 const near=()=>{const l=$('#log');return l.scrollHeight-l.scrollTop-l.clientHeight<120};
 function add(m,force){const stick=force||near();$('#log').append(m);if(stick)$('#log').scrollTop=$('#log').scrollHeight}
 function show(d,user){const m=el('div','',user?'m u':'m');
-(d.text||'').split('```').forEach((p,i)=>{if(!(i%2))return user?m.append(p):inline(m,noEmoji(p.replace(/^#{1,4} (.*)$/gm,(_,t)=>'**'+t.replace(/\*\*/g,'')+'**').replace(/^[*-] /gm,'• ')));const code=p.replace(/^.*\n/,''),[lang,name='code.txt']=p.split('\n')[0].split(' '),a=el('a',' Download '+name);a.href=URL.createObjectURL(new Blob([code]));a.download=name;m.append(paint(code,lang),copy(code),a)});
-for(const f of d.files||[]){const t=f.url.slice(5,10),x=el(t==='image'?'img':t==='audio'?'audio':t==='video'?'video':'span');x.src=f.url;x.controls=true;x.alt=f.name;const a=el('a','Download '+f.name);a.href=f.url;a.download=f.name;m.append(x,a)}
+(d.text||'').split('```').forEach((p,i)=>{if(!(i%2))return user?m.append(p):inline(m,(p.replace(/^#{1,4} (.*)$/gm,(_,t)=>'**'+t.replace(/\*\*/g,'')+'**').replace(/^[*-] /gm,'• ')));const nl=p.indexOf('\n'),code=p.slice(nl+1),[lang,name='code.txt']=p.slice(0,Math.max(nl,0)).trim().split(' '),a=el('a',' Download '+name);a.href=URL.createObjectURL(new Blob([code]));a.download=name;m.append(paint(code,lang),copy(code),a)});
+for(const f of d.files||[]){const t=f.url.slice(5,10),x=el(t==='image'?'img':t==='audio'?'audio':t==='video'?'video':'span');x.src=f.url;x.controls=true;if(t==='image')x.tabIndex=0;x.alt=f.name;const a=el('a','Download '+f.name);a.href=f.url;a.download=f.name;m.append(x,a)}
 for(const l of d.links||[]){if(!/^https?:/.test(l.url))continue;const a=el('a',l.title);a.href=l.url;a.target='_blank';a.rel='noopener';if(l.image){const i=el('img');i.src=l.image;i.alt='';i.loading='lazy';a.append(i)}m.append(el('br'),a)}
 if(!user&&d.text)m.append(el('br'),copy(d.text,'Copy reply'));
 if(d.meta)m.append(el('small',d.meta));if(d.route){const w=el('span',d.route.reason,'why');w.hidden=!showWhy;m.append(w)}add(m,user);return m}
@@ -203,17 +218,17 @@ function open_(c){free();view++;ctl?.abort();id=c?.id;if(!c)return empty();$('#l
 async function load(){chats=await api('history');list()}
 function enter(){$('#auth').hidden=true;$('aside').hidden=$('main').hidden=false;if(!$('#log').childElementCount)empty()}
 async function send(text=$('#text').value.trim(),again){const mode='agent';if(ctl||!text)return;
-$('#log .chips')?.remove();if(!again)show({text},1);$('#text').value='';$('#text').style.height='';
+$('#log .chips')?.remove();if(!again)show({text},1);if($('#text').value.trim()===text){$('#text').value='';$('#text').style.height=''}
 const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;sendState(true);
 const wait=el('div','','m'),label=el('span',eng?`${MODE[eng.prefs.mode]} routing, waiting for reply`:'Waiting for reply');wait.setAttribute('role','status');wait.append(el('i','','dot'),label);add(wait,true);
 const tick=setInterval(()=>label.textContent=`Waiting for reply, ${Math.round((Date.now()-t0)/1000)}s`,1000),limit=setTimeout(()=>{late=true;c.abort()},330000);
 try{const d=await api('chat',{id,mode,text},c.signal);if(at!==view)return;wait.remove();const m=show(d);id=d.id||id;
 const b=el('button','Ask again');b.onclick=()=>send(text);m.append(b);
 engine();chats=await api('history');list()}
-catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();send(text,true)};wait.append(b)}
+catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();send(text,true)};wait.append(b);const t=$('#text');if(!t.value){t.value=text;t.dispatchEvent(new Event('input'))}}
 finally{if(late||wait.isConnected)engine();clearInterval(tick);clearTimeout(limit);if(ctl===c){ctl=null;sendState(false)}}}
 $('#send').onclick=()=>ctl?ctl.abort():send();
-$('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
+$('#text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
 $('#new').onclick=$('#new2').onclick=()=>{open_();list();$('aside').classList.remove('open')};$('#find').oninput=list;$('#menu').onclick=()=>$('aside').classList.toggle('open');
 const status_=t=>{$('#sub').textContent=t||'Agent mode';if(!t&&eng)drawEngine();$('#sub').classList.toggle('warn',!!t)};let armed;$('#del').onclick=async()=>{if(!id)return open_();if(armed!==id){armed=id;status_('Tap delete again');setTimeout(()=>{armed=null;status_()},3000);return}armed=null;status_();try{await api('delete',{id});open_();chats=await api('history');list()}catch(e){status_(e.message);setTimeout(status_,4000)}};
 $('#out').onclick=()=>{$('aside').classList.remove('open');$('aside').hidden=$('main').hidden=true;$('#auth').hidden=false};
@@ -267,7 +282,17 @@ async function poll(){clearTimeout(apTimer);if(!$('#ap').open)return;try{tasks=a
 if(tasks.some(t=>['running','pausing'].includes(t.status))&&$('#ap').open){clearTimeout(apTimer);apTimer=setTimeout(poll,2000)}}
 async function taskAct(body){try{tasks=await api('tasks',body);if(body.action==='start'){picked=tasks[0].id;$('#apgoal').value=''}drawTasks();await poll()}catch(e){$('#aperr').textContent=e.message}}
 $('#apopen').onclick=()=>{$('aside').classList.remove('open');$('#ap').showModal();poll()};$('#apclose').onclick=()=>$('#ap').close();$('#ap').onclose=()=>clearTimeout(apTimer);
-$('#apstart').onclick=()=>taskAct({action:'start',goal:$('#apgoal').value});
+$('#apstart').onclick=async e=>{const b=e.currentTarget;b.disabled=true;await taskAct({action:'start',goal:$('#apgoal').value});b.disabled=false};
+new MutationObserver(r=>{for(const m of r)for(const n of m.removedNodes)n.querySelectorAll?.('a[href^="blob:"]').forEach(a=>URL.revokeObjectURL(a.href))}).observe($('#log'),{childList:true});
+const zoom=i=>{const d=$('#pic'),a=d.querySelector('a');d.querySelector('img').src=a.href=i.src;a.download=i.alt||'zeta-image';d.showModal()};
+$('#log').addEventListener('click',e=>{const i=e.target;if(i.tagName==='IMG'&&!i.closest('a'))zoom(i)});
+$('#log').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='IMG')zoom(e.target)});
+$('#log').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.replaceWith(el('small','Image could not be loaded'))},true);
+$('#pic button').onclick=()=>$('#pic').close();
+const setTheme=v=>{const t=$('#theme');t.value=v;if(!t.value)t.value='dark';document.documentElement.dataset.theme=t.value;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();try{localStorage.setItem('zeta-theme',t.value)}catch{}};
+$('#theme').onchange=e=>setTheme(e.target.value);let saved;try{saved=localStorage.getItem('zeta-theme')}catch{}setTheme(saved||'dark');
+$('#log').addEventListener('load',e=>e.target.classList?.add('in'),true);
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('pointerdown',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
 engine();
 load().catch(()=>$('#err').textContent='Could not load chat history. Refresh to try again.');
 </script>
