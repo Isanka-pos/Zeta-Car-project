@@ -34,6 +34,10 @@ with sync_playwright() as p:
         g.evaluate("chats=[{id:'9',title:'Write code for a JavaScript debounce function please'}];list()")
         assert g.evaluate("(b=>getComputedStyle(b).textOverflow=='ellipsis'&&b.offsetWidth<=b.parentElement.clientWidth)(document.querySelector('#list button'))")
         if w==1024: g.screenshot(path='/tmp/side.png')
+        assert g.locator('#log .acts').count() and g.locator('.follow').count()==1
+        g.locator('.uedit').last.click(); assert t.input_value()=='Zeta kiyala logo'
+        g.set_input_files('#file',files=[{'name':'n.txt','mimeType':'text/plain','buffer':b'hello file'}]); g.wait_for_function("text.value.includes('hello file')")
+        if w==360: g.wait_for_timeout(900); g.screenshot(path='/tmp/clean.png')
         assert not errs,errs
         print('ok',w); g.close()
     b.close()
