@@ -16,6 +16,9 @@ with sync_playwright() as p:
     for w in (320,360,375,390,414,480,768,1024,1280,1440):
         state['fail']=True; g=b.new_page(viewport={'width':w,'height':700}); errs=[]
         g.on('pageerror',lambda e:errs.append(str(e))); g.route('**/*',h); g.goto('http://z/'); g.click('#launch')
+        t=g.locator('#text'); assert t.get_attribute('autocapitalize')=='sentences'
+        assert g.locator('text=Ada news denna').count()
+        g.click('.quick button[data-sel="Zeta"]'); assert g.evaluate('text.selectionStart===text.selectionEnd')
         t=g.locator('#text'); t.fill('හෙලෝ')
         t.dispatch_event('keydown',{'key':'Enter','isComposing':True}); assert g.locator('.m').count()==0
         g.click('#send'); g.wait_for_selector('text=Retry'); assert t.input_value()=='හෙලෝ'
@@ -26,6 +29,7 @@ with sync_playwright() as p:
         assert g.locator('.m a[href="https://example.com"]').count()==1
         g.click('#log .m img'); assert g.locator('#pic[open]').count()==1; g.click('#pic button')
         assert not g.evaluate('document.documentElement.scrollWidth>innerWidth||log.scrollWidth>log.clientWidth'),w
+        t.fill('zeta kiyala logo'); g.click('#send'); g.wait_for_selector('.m.u >> text=Zeta kiyala logo')
         assert not errs,errs
         print('ok',w); g.close()
     b.close()
