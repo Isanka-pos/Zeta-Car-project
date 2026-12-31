@@ -182,7 +182,7 @@ async function route(req, res) {
   const data = req.method === 'POST' ? await body(req) : {};
   const route_ = `${req.method} ${url.pathname}`;
   if (route_ === 'GET /api/history') {
-    return send([...chats].filter(([, c]) => c.user === me).map(([id, c]) => ({ id, title: c.title, at: c.at, turns: c.turns })).sort((a, b) => b.at - a.at));
+    return send([...chats].filter(([, c]) => c.user === me).map(([id, c]) => ({ id, title: c.title, pinned: !!c.pinned, at: c.at, turns: c.turns })).sort((a, b) => b.pinned - a.pinned || b.at - a.at));
   }
   if (route_ === 'GET /api/engine') return send(engine.dashboard(me));
   if (route_ === 'POST /api/engine/prefs') {
@@ -198,6 +198,14 @@ async function route(req, res) {
   }
   const chat = chats.get(String(data.id));
   if (chat && chat.user !== me) throw fail(404, 'Chat not found');
+  if (route_ === 'POST /api/chat-meta') {
+    limit(`meta ${ip}`, 30);
+    const own = chats.get(String(data.id));
+    if (!own || own.user !== me) return send({ error: 'Chat not found' }, 404);
+    const title = String(data.title ?? '').trim().slice(0, 80);
+    chats.set(String(data.id), { ...own, title: title || own.title, pinned: typeof data.pinned === 'boolean' ? data.pinned : !!own.pinned });
+    return send({});
+  }
   if (route_ === 'POST /api/delete') { if (chat) chats.delete(data.id); return send({}); }
   if (route_ !== 'POST /api/chat') throw fail(404, 'Not found');
   limit(`chat ${ip}`, 20);
@@ -213,7 +221,7 @@ async function route(req, res) {
   const id = chat ? data.id : crypto.randomUUID();
   const reply = out.text || out.meta;
   // Only text is kept; pictures and files are not stored
-  chats.set(id, { user: me, title: chat?.title || text.slice(0, 50) || 'New chat', at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
+  chats.set(id, { ...now, user: me, title: now?.title || chat?.title || text.slice(0, 50) || 'New chat', at: Date.now(), turns: [...(now?.turns || []), [text, reply.slice(0, 20000)]].slice(-50) });
   return send({ ...out, id });
 }
 

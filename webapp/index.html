@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#080d22"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Sinhala:wght@400;600&display=swap" media="print" onload="this.media='all'"><title>ZETA AI</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#080d22"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" media="print" onload="this.media='all'"><title>ZETA AI</title>
 <style>
 :root{--ink:#141a4a;--dim:#5a648f;--v:#5b4bff;--b:#2563eb;--c:#06b6d4;--line:#5b4bff2e;--glass:#ffffffd9;--grad:linear-gradient(120deg,#6d28d9,#4338ca 35%,#2563eb 65%,#0891b2);--hex:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -184,6 +184,14 @@ pre+button{margin-right:10px}
 .feat div{border-radius:18px;animation:appear .5s .2s backwards}.feat div:nth-child(2){animation-delay:.27s}.feat div:nth-child(3){animation-delay:.34s}.feat div:nth-child(4){animation-delay:.41s}
 @media(max-width:500px){#auth h2{font-size:23px;line-height:1.3;margin-block:4px}#auth p{font-size:13px;margin-block:2px}.cta button{min-height:46px;font-size:13px}.feat{gap:8px}.feat div{padding:10px 4px;gap:5px;font-size:12px}}
 @media(max-width:500px){#auth{gap:10px}#auth .feat{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}.feat div{font-size:11px;line-height:1.3}.feat .hex{width:36px;height:36px}.feat .hex .ic{width:18px;height:18px}.emblem{transform:scale(.92);margin-block:-6px}}
+/* bolder labels and controls */
+.tags li,.feat div,.chips button,.quick button,.cta button,aside button,summary,#sub,.m strong{font-weight:700}
+#auth p{font-weight:600}
+.row{display:flex;gap:4px}#list .row button:first-child{flex:1;min-width:0}#list .row .more{flex:none;width:44px;padding:0}#list .ic{width:16px;height:16px;vertical-align:-3px;margin-right:6px}#list .more .ic{margin:0}
+#opts{width:min(340px,calc(100% - 24px));padding:16px;border-radius:20px;background:var(--bg2);color:var(--ink);border:1px solid rgba(var(--a),.5)}#opts[open]{display:grid;gap:8px}
+#oname{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}#oerr{margin:0;color:#fca5a5}#oerr:empty{display:none}
+.typing button,.typing a[download]{display:none}
+@media print{body{display:block;height:auto;overflow:visible;background:#fff;color:#000}#bg,aside,header,footer,dialog,#auth,.m button,.m small,.why{display:none!important}main,#log{display:block;height:auto;overflow:visible}.m,.m.u,pre,.k{background:#fff!important;color:#000!important;box-shadow:none;border:1px solid #ccc;max-width:100%;animation:none}pre{white-space:pre-wrap}pre *{color:#000!important}}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -202,6 +210,7 @@ pre+button{margin-right:10px}
 <div class="body"><div><h3>Routing mode</h3><div id="modes"></div><select id="model" aria-label="Model" hidden></select></div><p id="enote" role="alert"></p>
 <div><h3>Last request</h3><dl class="grid" id="last"></dl></div><div><h3>Models</h3><div id="models"></div></div><div><h3>Selection history</h3><div id="hist"></div></div>
 <label><input type="checkbox" id="why"> Show why a model was chosen</label></div></dialog>
+<dialog id="opts" aria-label="Chat options"><input id="oname" maxlength="80" aria-label="Chat name"><button id="osave">Save name</button><button id="opin"><span></span></button><button id="otxt">Export as text</button><button id="opdf">Save as PDF</button><p id="oerr" role="alert"></p><button id="oclose">Close</button></dialog>
 <dialog id="pic" aria-label="Image preview"><button class="sq" aria-label="Close">&#10005;</button><img alt=""><a>Download image</a></dialog>
 <dialog id="ap" aria-label="Autopilot"><div class="top"><b class="brand">Autopilot</b><button class="sq" id="apclose" aria-label="Close">&#10005;</button></div>
 <div class="body"><textarea id="apgoal" rows="3" maxlength="4000" aria-label="Task" placeholder="Describe a task"></textarea><button class="go" id="apstart">Start task</button><p id="aperr" role="alert"></p><div id="aptask"></div><div id="aphist"></div></div></dialog>
@@ -229,7 +238,18 @@ for(const l of d.links||[]){if(!/^https?:/.test(l.url))continue;const a=el('a',l
 if(!user&&d.text)m.append(el('br'),copy(d.text,'Copy reply'));
 if(d.meta)m.append(el('small',d.meta));if(d.route){const w=el('span',d.route.reason,'why');w.hidden=!showWhy;m.append(w)}add(m,user);return m}
 function empty(){const c=el('div','','chips');c.append(el('h2','What can I help with?'));for(const t of['Write code for a JavaScript debounce','Ada news denna','Check github.com status','Create a logo for Zeta']){const b=el('button',t);b.prepend(icon(t.startsWith('Write')?'code':t.includes('news')?'news':t.startsWith('Check')?'globe':'image'));b.onclick=()=>{b.classList.add('sel');setTimeout(()=>send(t),220)};c.append(b)}$('#log').replaceChildren(c)}
-function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const b=el('button',c.title);b.style.width='100%';if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};return b}));if(!$('#list').childElementCount)$('#list').append(el('p',chats.length?'No chats match your search':'No conversations yet'))}
+const svg=d=>{const n='http://www.w3.org/2000/svg',v=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path');for(const[k,x]of[['viewBox','0 0 24 24'],['class','ic'],['fill','none'],['stroke','currentColor'],['stroke-width','2'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']])v.setAttribute(k,x);p.setAttribute('d',d);v.append(p);return v};
+const PIN='M9 4h6l-1 6 4 4H6l4-4zM12 14v7';
+function list(){$('#list').replaceChildren(...chats.filter(c=>c.title.toLowerCase().includes($('#find').value.toLowerCase())).map(c=>{const row=el('div','','row'),b=el('button',c.title),m=el('button','','more');if(c.pinned)b.prepend(svg(PIN));if(c.id===id)b.setAttribute('aria-current','true');b.onclick=()=>{open_(c);list();$('aside').classList.remove('open')};m.append(svg('M5 12h.01M12 12h.01M19 12h.01'));m.setAttribute('aria-label','Options for '+c.title);m.onclick=()=>options(c);row.append(b,m);return row}));if(!$('#list').childElementCount)$('#list').append(el('p',chats.length?'No chats match your search':'No conversations yet'))}
+let chosen;
+function options(c){chosen=c;$('#oname').value=c.title;$('#opin span').textContent=c.pinned?'Unpin chat':'Pin chat';$('#oerr').textContent='';$('#opts').showModal()}
+async function meta(body){try{await api('chat-meta',{id:chosen.id,...body});chats=await api('history');list();$('#opts').close()}catch(e){$('#oerr').textContent=e.message}}
+function exportText(c){const a=el('a'),u=URL.createObjectURL(new Blob([c.title+'\n\n'+c.turns.map(([q,r])=>'You:\n'+q+'\n\nZETA AI:\n'+r).join('\n\n---\n\n')],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=(c.title.replace(/[\\/:*?"<>|\n]+/g,' ').trim()||'chat')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportPdf(c){if(ctl){$('#oerr').textContent='Wait for the current reply first';return}$('#opts').close();$('aside').classList.remove('open');open_(c);list();setTimeout(()=>print(),400)}
+// reveal a finished reply gradually; tap the message to show it all
+function reveal(m){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),parts=[];let n,total=0;while(n=w.nextNode())if(!n.parentElement.closest('button,a,small,.why')){parts.push([n,n.data]);total+=n.data.length;n.data=''}
+let shown=0,i=0,at=0;const step=Math.max(2,Math.ceil(total/240));m.classList.add('typing');m.addEventListener('click',()=>shown=total,{once:true});
+const tick=()=>{if(!m.isConnected)return;const stick=near();shown=Math.min(total,shown+step);while(i<parts.length){const[node,text]=parts[i],left=shown-at;node.data=text.slice(0,left);if(left<text.length)break;at+=text.length;i++}if(stick)$('#log').scrollTop=$('#log').scrollHeight;if(shown<total)requestAnimationFrame(tick);else m.classList.remove('typing')};tick()}
 let view=0;
 function free(){for(const a of document.querySelectorAll('#log a[href^="blob:"]'))URL.revokeObjectURL(a.href)}
 function open_(c){free();view++;ctl?.abort();id=c?.id;if(!c)return empty();$('#log').replaceChildren();for(const[u,a]of c.turns){show({text:u},1);const b=el('button','Ask again');b.onclick=()=>send(u);show({text:a}).append(b)}}
@@ -240,7 +260,7 @@ $('#log .chips')?.remove();if(!again)show({text},1);if($('#text').value.trim().t
 const c=ctl=new AbortController(),at=view,t0=Date.now();let late=false;sendState(true);
 const wait=el('div','','m'),label=el('span',eng?`${MODE[eng.prefs.mode]} routing, waiting for reply`:'Waiting for reply');wait.setAttribute('role','status');wait.append(el('i','','dot'),label);add(wait,true);
 const tick=setInterval(()=>label.textContent=`Waiting for reply, ${Math.round((Date.now()-t0)/1000)}s`,1000),limit=setTimeout(()=>{late=true;c.abort()},330000);
-try{const d=await api('chat',{id,mode,text},c.signal);if(at!==view)return;wait.remove();const m=show(d);id=d.id||id;
+try{const d=await api('chat',{id,mode,text},c.signal);if(at!==view)return;wait.remove();const m=show(d);reveal(m);id=d.id||id;
 const b=el('button','Ask again');b.onclick=()=>send(text);m.append(b);
 engine();chats=await api('history');list()}
 catch(e){if(at!==view)return;if(!wait.isConnected)return;wait.textContent=late?'No answer in time. ':e.name==='AbortError'?'Stopped waiting. ':(navigator.onLine?e.message:'You are offline.')+' ';const b=el('button','Retry');b.onclick=()=>{if(ctl)return;wait.remove();send(text,true)};wait.append(b);const t=$('#text');if(!t.value){t.value=text;t.dispatchEvent(new Event('input'))}}
@@ -311,6 +331,9 @@ const setTheme=v=>{const t=$('#theme');t.value=v;if(!t.value)t.value='dark';docu
 $('#theme').onchange=e=>setTheme(e.target.value);let saved;try{saved=localStorage.getItem('zeta-theme')}catch{}setTheme(saved||'dark');
 $('#log').addEventListener('load',e=>e.target.classList?.add('in'),true);
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('pointerdown',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
+$('#opin').prepend(svg(PIN));$('#otxt').prepend(svg('M12 4v11m-5-4 5 5 5-5M5 20h14'));$('#opdf').prepend(svg('M7 3h7l5 5v13H7zM14 3v5h5'));
+$('#osave').onclick=()=>meta({title:$('#oname').value});$('#oname').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#osave').click()};
+$('#opin').onclick=()=>meta({pinned:!chosen.pinned});$('#otxt').onclick=()=>exportText(chosen);$('#opdf').onclick=()=>exportPdf(chosen);$('#oclose').onclick=()=>$('#opts').close();
 engine();
 load().catch(()=>$('#err').textContent='Could not load chat history. Refresh to try again.');
 </script>
