@@ -170,6 +170,9 @@ dialog{opacity:0;transform:scale(.95);transition:opacity var(--t),transform var(
 #engine::backdrop{backdrop-filter:none}
 @media(max-width:760px){aside{transition:transform .16s ease-out,visibility .16s;will-change:transform}aside.open~main:after{animation:none}}
 @media(pointer:coarse){#bg:after,#bg b,header:after{animation:none!important}}
+#list button{display:block;width:100%;flex:none;padding-inline:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+aside h1 .ic,header .avatar{clip-path:none;border-radius:12px}
+pre+button{margin-right:10px}
 </style>
 <body>
 <div id="bg" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -209,7 +212,7 @@ function copy(t,n='Copy'){const b=el('button',n);b.onclick=async()=>{try{await n
 const near=()=>{const l=$('#log');return l.scrollHeight-l.scrollTop-l.clientHeight<120};
 function add(m,force){const stick=force||near();$('#log').append(m);if(stick)$('#log').scrollTop=$('#log').scrollHeight}
 function show(d,user){const m=el('div','',user?'m u':'m');
-(d.text||'').split('```').forEach((p,i)=>{if(!(i%2))return user?m.append(p):inline(m,(p.replace(/^#{1,4} (.*)$/gm,(_,t)=>'**'+t.replace(/\*\*/g,'')+'**').replace(/^[*-] /gm,'• ')));const nl=p.indexOf('\n'),code=p.slice(nl+1),[lang,name='code.txt']=p.slice(0,Math.max(nl,0)).trim().split(' '),a=el('a',' Download '+name);a.href=URL.createObjectURL(new Blob([code]));a.download=name;m.append(paint(code,lang),copy(code),a)});
+(d.text||'').split('```').forEach((p,i)=>{if(!(i%2))return user?m.append(p):inline(m,(p.replace(/^\n+|\n+$/g,'').replace(/^#{1,4} (.*)$/gm,(_,t)=>'**'+t.replace(/\*\*/g,'')+'**').replace(/^[*-] /gm,'• ')));const nl=p.indexOf('\n'),code=p.slice(nl+1).replace(/\n+$/,''),[lang,name='code.'+({javascript:'js',js:'js',typescript:'ts',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',java:'java',php:'php',sql:'sql'}[lang]||'txt')]=p.slice(0,Math.max(nl,0)).trim().split(' '),a=el('a','Download '+name);a.href=URL.createObjectURL(new Blob([code]));a.download=name;m.append(paint(code,lang),copy(code),a)});
 for(const f of d.files||[]){const t=f.url.slice(5,10),x=el(t==='image'?'img':t==='audio'?'audio':t==='video'?'video':'span');x.src=f.url;x.controls=true;if(t==='image')x.tabIndex=0;x.alt=f.name;const a=el('a','Download '+f.name);a.href=f.url;a.download=f.name;m.append(x,a)}
 for(const l of d.links||[]){if(!/^https?:/.test(l.url))continue;const a=el('a',l.title);a.href=l.url;a.target='_blank';a.rel='noopener';if(l.image){const i=el('img');i.src=l.image;i.alt='';i.loading='lazy';a.append(i)}m.append(el('br'),a)}
 if(!user&&d.text)m.append(el('br'),copy(d.text,'Copy reply'));

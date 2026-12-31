@@ -30,6 +30,10 @@ with sync_playwright() as p:
         g.click('#log .m img'); assert g.locator('#pic[open]').count()==1; g.click('#pic button')
         assert not g.evaluate('document.documentElement.scrollWidth>innerWidth||log.scrollWidth>log.clientWidth'),w
         t.fill('zeta kiyala logo'); g.click('#send'); g.wait_for_selector('.m.u >> text=Zeta kiyala logo')
+        assert g.locator('a[download="code.py"]').count()
+        g.evaluate("chats=[{id:'9',title:'Write code for a JavaScript debounce function please'}];list()")
+        assert g.evaluate("(b=>getComputedStyle(b).textOverflow=='ellipsis'&&b.offsetWidth<=b.parentElement.clientWidth)(document.querySelector('#list button'))")
+        if w==1024: g.screenshot(path='/tmp/side.png')
         assert not errs,errs
         print('ok',w); g.close()
     b.close()
