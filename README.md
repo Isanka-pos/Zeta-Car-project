@@ -1,32 +1,33 @@
-# ZETA AI web
+# zeta-stats
 
-    npm install
-    npm start
-    npm test
+The server your Zeta Board app already reports to (see `Stats.kt` and `RemoteCfg.kt` in the app — no app changes needed).
 
-Open http://localhost:8080. Settings: see .env.example.
+## Deploy (Vercel, free)
 
-## Smart model engine (engine/)
+1. Push this folder to its own GitHub repo (e.g. `zeta-stats`).
+2. On vercel.com, **New Project** → import that repo → Deploy (no build settings needed).
+3. Make a free MongoDB Atlas cluster (mongodb.com/atlas) → get its connection string.
+4. In the Vercel project → Settings → Environment Variables, add:
+   - `MONGODB_URI` = your Atlas connection string
+   - `APP_KEY` = any long random text you choose (the app must send the same value)
+   - `DASH_KEY` = a different long random text, only for you — this opens the dashboard
+5. Redeploy (Deployments tab → ⋯ → Redeploy) so the new variables take effect.
+6. Open `https://your-project.vercel.app` and enter your `DASH_KEY` to see the dashboard.
 
-| File | Job |
-|---|---|
-| registry.js | The models that exist, their capabilities and configured rankings |
-| classifier.js | Task category, by patterns (no extra AI call) |
-| router.js | Auto / Fast / Balanced / Quality / Manual ordering |
-| fallback.js | Tries each model once, within a time budget |
-| health.js | Counts from real requests only, in memory |
-| preferences.js | Each visitor's chosen mode (data/web_prefs.json or MongoDB) |
-| index.js | Joins them; data for the dashboard |
+## Connect the app
 
-Provider calls stay in ai.js, gemini.js, supun.js and images.js.
+In Firebase Console → Remote Config, set:
+- `stats_url` = `https://your-project.vercel.app`
+- `stats_key` = the same text as `APP_KEY` above
 
-## API
-- `GET /api/engine`: models, preference, recent choices for this visitor
-- `POST /api/engine/prefs` `{ "mode": "auto|fast|balanced|quality|manual", "model": "kimi" }`
-- `POST /api/chat`: unchanged request; the answer may also hold `route`
+Publish changes. Phones pick it up the next time the app or keyboard opens (no new APK needed).
 
-## Settings
-- `SUPUN_API_KEY` (required for Claude, Kimi, DeepSeek, images, logos)
-- `AI_ORDER`: chat models that may be used
-- `MODEL_MAX_ATTEMPTS`: 1-10, default 5
-- Optional, as before: `ROUTER_ORDER`, `AI_API_URL`, `SUPUN_API_URL`, `WEB_DEADLINE`
+## What it shows
+
+Online now (seen in the last 3 minutes), active today / this week, total devices, most-used tools, app
+versions, and a table of devices with phone model, Android version, app version, language and last-seen time.
+
+## What it never stores
+
+No keystrokes, no typed text, no contacts — only a random install id, app/Android version, phone brand and
+model, system language, and which tool/theme/wallpaper was used. This matches exactly what `Stats.kt` sends.
